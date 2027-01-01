@@ -36,7 +36,9 @@ Siehe auch `BARRIEREFREIHEIT.md`. Lizenzen mitgelieferter Bestandteile liegen in
 
 ## Anleitung
 
-Die Anleitung als PDF liegt bei jeder Release. Quelle: `guide/guide.html`, bauen mit `node guide/build.mjs`.
+Die Anleitung als PDF liegt auf Deutsch (`Radiofrog-Anleitung.pdf`) und Englisch (`Radiofrog-Manual-EN.pdf`) bei jeder Release. Quellen: `guide/guide.html` und `guide/guide.en.html`, bauen mit `node guide/build.mjs`.
+
+Ab 1.9.10 aktualisiert sich Radiofrog aus den GitHub-Releases (Hilfe → Nach Updates suchen), ohne Anmeldung.
 
 ## Lizenz
 

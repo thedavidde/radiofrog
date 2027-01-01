@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Radiofrog – Anleitung: Live auf laut.fm</title>
+<style>
+  /* Druck-Anleitung A4. Papierweiß mit Signalrot aus dem Radiofrog-Icon; Roboto (Text), Roboto Condensed (Überschriften/Labels), DejaVu Sans Mono (Tasten/Werte). */
+  :root {
+    --ink: #16181d; --ink2: #4a505c; --ink3: #7a8190; --paper: #ffffff; --soft: #f4f5f8; --line: #e1e4ea;
+    --signal: #d9343a; --signal-soft: #fdeceb; --slate: #1b1f2a; --go: #18843f; --warn: #a35a00; --warn-soft: #fff4e0;
+    --body: "Roboto", "DejaVu Sans", sans-serif; --head: "Roboto Condensed", "Roboto", sans-serif; --mono: "DejaVu Sans Mono", monospace;
+  }
+  @page { size: A4; margin: 18mm 17mm 20mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 10.2pt/1.55 var(--body); color: var(--ink); background: var(--paper); }
+  h1, h2, h3 { font-family: var(--head); line-height: 1.15; text-wrap: balance; }
+  h2 { font-size: 21pt; font-weight: 700; margin: 0 0 4mm; letter-spacing: -.01em; break-after: avoid; }
+  h2 .no { color: var(--signal); margin-right: 3mm; }
+  h3 { font-size: 12.5pt; font-weight: 700; margin: 6mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 2.6mm; max-width: 165mm; }
+  .lead { font-size: 11.2pt; color: var(--ink2); margin-bottom: 5mm; }
+  section.chapter { break-before: auto; margin-top: 9mm; }
+  section.chapter.pb { break-before: page; margin-top: 0; }
+  p, li { orphans: 3; widows: 3; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+  li { margin: 1mm 0; }
+  b { font-weight: 700; }
+  kbd { font: 8.6pt var(--mono); padding: .3mm 1.4mm; border: .3mm solid #c9ced8; border-bottom-width: .7mm; border-radius: 1.2mm; background: var(--soft); white-space: nowrap; }
+  code { font: 8.8pt var(--mono); background: var(--soft); padding: .3mm 1.2mm; border-radius: 1mm; }
+  .path { font-family: var(--head); font-weight: 700; }
+  figure { margin: 4mm 0 5mm; break-inside: avoid; }
+  figure img { display: block; width: auto; max-width: 100%; max-height: 98mm; margin: 0 auto; border-radius: 2mm; border: .3mm solid #d6dae2; }
+  figure.half img { width: 72%; }
+  figure.mid img { width: 80%; }
+  figure.small img { width: 66%; }
+  figcaption { font-size: 8.8pt; color: var(--ink3); margin-top: 1.6mm; }
+  .box { border-radius: 2mm; padding: 3.2mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; }
+  .box.tip { background: var(--soft); border-left: 1.2mm solid var(--go); }
+  .box.warn { background: var(--warn-soft); border-left: 1.2mm solid var(--warn); }
+  .box.danger { background: var(--signal-soft); border-left: 1.2mm solid var(--signal); }
+  .box b.t { display: block; font-family: var(--head); font-size: 10.5pt; margin-bottom: .8mm; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.4pt; break-inside: auto; }
+  th, td { text-align: left; padding: 1.8mm 2.4mm; border-bottom: .3mm solid var(--line); vertical-align: top; }
+  thead th { font-family: var(--head); font-size: 8.6pt; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); border-bottom: .5mm solid var(--ink); }
+  tr { break-inside: avoid; }
+  td.k { white-space: nowrap; width: 34mm; }
+  .steps { list-style: none; padding: 0; counter-reset: s; margin: 3mm 0 4mm; }
+  .steps > li { counter-increment: s; position: relative; padding: 0 0 0 11mm; margin: 0 0 3.2mm; break-inside: avoid; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: -.4mm; width: 7mm; height: 7mm; border-radius: 50%; background: var(--slate); color: #fff; font: 700 9pt/7mm var(--head); text-align: center; }
+  .check { list-style: none; padding: 0; columns: 2; column-gap: 8mm; }
+  .check li { break-inside: avoid; padding-left: 6.5mm; position: relative; }
+  .check li::before { content: ""; position: absolute; left: 0; top: 1.2mm; width: 3.4mm; height: 3.4mm; border: .4mm solid var(--ink2); border-radius: .8mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
+
+  /* Titelseite: Hintergrund samt Logo ist ein flaches Bild (img/cover-bg.jpg, erzeugt von cover-bg.mjs), der Text liegt darüber */
+  .cover { height: 297mm; background: #0a0f12 url(img/cover-bg.jpg) center / 100% 100% no-repeat; color: #eef0f4; position: relative; overflow: hidden; break-after: page; }
+  .cover .onair { position: absolute; left: 16mm; top: 78mm; font: 700 9pt var(--mono); letter-spacing: .2em; background: #d42a2d; color: #fff; padding: 1.2mm 3mm; border-radius: 1.2mm; }
+  .cover h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+  .cover .sub { position: absolute; left: 16mm; top: 186mm; font: 400 18pt/1.3 var(--head); color: #c3c8d2; margin: 0; max-width: 150mm; }
+  .cover .meta { position: absolute; left: 16mm; bottom: 18mm; font: 9pt var(--mono); color: #8b93a1; }
+
+  /* Übersicht mit Nummern */
+  .annot { position: relative; }
+  .annot .n { position: absolute; width: 7.5mm; height: 7.5mm; margin: -3.75mm 0 0 -3.75mm; border-radius: 50%; background: var(--signal); color: #fff; font: 700 10pt/7.5mm var(--head); text-align: center; border: .6mm solid #fff; box-shadow: 0 .6mm 2mm rgba(0, 0, 0, .4); }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 8mm; margin: 2mm 0 0; padding: 0; list-style: none; }
+  .legend li { padding-left: 8.5mm; position: relative; margin: 0; }
+  .legend li span { position: absolute; left: 0; top: .2mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--signal); color: #fff; font: 700 8.5pt/6mm var(--head); text-align: center; }
+  .toc { list-style: none; padding: 0; margin: 4mm 0 0; }
+  .toc li { display: flex; gap: 4mm; padding: 2.2mm 0; border-bottom: .3mm solid var(--line); font-size: 11pt; margin: 0; }
+  .toc li b { color: var(--signal); font-family: var(--head); width: 7mm; }
+  .toc li em { margin-left: auto; font-style: normal; color: var(--ink3); font-size: 9.5pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="onair">ON AIR</div>
+  <h1>Radiofrog – frog with headphones and logotype</h1>
+  <p class="sub">Broadcasting live on laut.fm – from installation to a finished show</p>
+  <div class="meta">Manual for Radiofrog {{VERSION}} · as of {{DATE}}</div>
+</div>
+
+<section>
+  <h2>Contents</h2>
+  <p class="lead">This manual takes you through everything once: installing Radiofrog, setting up microphones and laut.fm, preparing a show and going live. At the end you will find all keyboard shortcuts and solutions for common problems. The screenshots show the German interface; Radiofrog itself also runs in English.</p>
+  <ol class="toc">
+    <li><b>1</b>What you need</li>
+    <li><b>2</b>Installation and first start</li>
+    <li><b>3</b>The interface at a glance</li>
+    <li><b>4</b>Audio setup: outputs and microphones</li>
+    <li><b>5</b>Connecting to laut.fm</li>
+    <li><b>6</b>Music, loudness and cartwall</li>
+    <li><b>7</b>AKAI APC mini (optional)</li>
+    <li><b>8</b>Preparing your show</li>
+    <li><b>9</b>Going live – step by step</li>
+    <li><b>10</b>During the show</li>
+    <li><b>11</b>Ending the show</li>
+    <li><b>12</b>Keyboard shortcuts</li>
+    <li><b>13</b>If something does not work</li>
+  </ol>
+  <div class="box tip"><b class="t">In short</b>
+    <p>Radiofrog replaces broadcasting software <i>and</i> the mixing desk: it plays the music, mixes in your microphones and sends everything to laut.fm itself. You need no additional program such as butt and no hardware mixer.</p>
+  </div>
+  <div class="box warn"><b class="t">Language</b><p>You can switch the interface language under <span class="path">Settings → Sprache / Language</span>.</p></div>
+</section>
+
+<section class="chapter pb">
+  <h2><span class="no">1</span>What you need</h2>
+  <table>
+    <thead><tr><th>What</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td><b>Windows 10 or 11</b></td><td>64 bit. Intel/AMD or ARM (for example Snapdragon laptops, which need Windows 11).</td></tr>
+      <tr><td><b>One microphone per person</b></td><td>USB microphone, headset or an audio interface (e.g. Focusrite). Everyone speaks into their own microphone – Radiofrog mixes them.</td></tr>
+      <tr><td><b>Headphones</b></td><td>So that no sound gets from loudspeakers back into the microphone (feedback, echo).</td></tr>
+      <tr><td><b>laut.fm station</b></td><td>With live broadcasting enabled. You find the login details (server, port, user, password) in your station's laut.fm administration in the area for live broadcasts.</td></tr>
+      <tr><td><b>Internet</b></td><td>Stable, ideally by cable. 192 kbit/s need 0.5 Mbit/s upload – to have some reserve, at least 2 Mbit/s.</td></tr>
+      <tr><td><b>AKAI APC mini</b> <span style="color:var(--ink3)">(optional)</span></td><td>For starting jingles, switching microphones and as faders – detected automatically.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="chapter">
+  <h2><span class="no">2</span>Installation and first start</h2>
+  <ol class="steps">
+    <li>Download <code>Radiofrog-Setup.exe</code> from GitHub at <b>github.com/thedavidde/radiofrog → Releases</b>.</li>
+    <li>Edge may warn that the file “isn't commonly downloaded”: in the download list choose <b>⋯ → Keep</b>, then <b>“Show more” → “Keep anyway”</b>.</li>
+    <li>Run the file. If you see <b>“Windows protected your PC”</b>, click <b>More info → Run anyway</b>.</li>
+    <li>Click through the installer. No administrator rights are needed. Radiofrog appears in the Start menu and under <span class="path">Settings → Apps → Installed apps</span> in Windows (where you can also uninstall it).</li>
+    <li>On the first start a <b>short tour</b> shows the areas. At the end you can set up music folders, microphones and the stream right away – or later with this manual.</li>
+  </ol>
+  <figure class="half"><img src="img/tour.jpg" alt="Tour on first start"><figcaption>The tour on first start. Available later under Help.</figcaption></figure>
+  <h3>Other ways to install</h3>
+  <ul>
+    <li><b>Without installing:</b> download and run <code>Radiofrog.exe</code> (Intel/AMD) or <code>Radiofrog-ARM64.exe</code>.</li>
+    <li><b>Linux (64 bit):</b> download <code>Radiofrog-Linux-amd64.deb</code> and install it with <code>sudo apt install ./Radiofrog-Linux-amd64.deb</code>.</li>
+  </ul>
+  <div class="box tip"><b class="t">Updates</b><p>Under <span class="path">Help → Check for updates</span> Radiofrog asks GitHub for the latest version, without any login. <b>Install update</b> downloads it, verifies its checksum and installs it; settings, cartwall and playlist are kept.</p></div>
+</section>
+
+<section class="chapter">
+  <h2><span class="no">3</span>The interface at a glance</h2>
+  <figure class="annot" id="annot"><img src="img/overview.jpg" alt="Radiofrog main window">{{MARKERS}}</figure>
+  <ul class="legend">
+    <li><span>1</span><b>Top bar:</b> ON AIR, Automation/Assist, Next, Talkover, Stream, Recording, clock, menu bar (File, Live, View, Help)</li>
+    <li><span>2</span><b>Player A and B</b> with remaining time, waveform, buttons and own fader</li>
+    <li><span>3</span><b>Playlist</b> with planned start times</li>
+    <li><span>4</span><b>Cartwall:</b> 64 buttons for jingles, effects and music beds</li>
+    <li><span>5</span><b>Library, folders, log</b> and <b>encoder status</b></li>
+    <li><span>6</span><b>Mixer:</b> faders and levels for players, carts, microphones, preview and master</li>
+  </ul>
+  <h3>Players</h3>
+  <figure class="mid"><img src="img/players.jpg" alt="Player A and B"></figure>
+  <p>The <b>remaining time</b> of the track is shown large, below it the elapsed time, the length and – while it lasts – the <b>intro</b> you can talk over, as well as the time until the next track. The waveform shows the cue points. Buttons: <b>▶ Start</b>, <b>■ Stop</b>, <b>◢ Fade out</b> (fade out softly), <b>❚❚ Pause</b>, <b>PFL</b> (preview, not on air) and <b>⏏</b> (eject). On the right are the <b>fader</b> and level meter. “Next to play” marks the player that starts with the next press of “Next”.</p>
+</section>
+
+<section class="chapter">
+  <h2><span class="no">4</span>Audio setup: outputs and microphones</h2>
+  <p class="lead">Everything below is found under <span class="path">File → Settings</span> (or <kbd>Ctrl</kbd>+<kbd>,</kbd>). Changes only take effect after <b>“OK”</b> (save and close) or <b>“Apply”</b> (save, window stays open).</p>
+  <h3>Audio outputs</h3>
+  <figure><img src="img/set-audio.jpg" alt="Settings – audio outputs"></figure>
+  <ul>
+    <li><b>Broadcast output:</b> where you hear the show – usually your headphones or audio interface. The stream to laut.fm does not depend on it; even if the device fails, the stream continues.</li>
+    <li><b>Preview (PFL):</b> a <i>second</i> device for previewing, e.g. a second headphone output. Without a separate device there is no preview.</li>
+    <li><b>Second monitor output:</b> only for a <i>different</i> device, e.g. a guest's headphones. Otherwise leave it <b>“Off”</b>.</li>
+  </ul>
+  <div class="box danger"><b class="t">Important: never the same device twice</b>
+    <p>If the second monitor output is the same device as the broadcast output (also via the Windows default device), you would hear the show twice and offset – it echoes and distorts. Radiofrog prevents this and shows a red warning.</p>
+  </div>
+  <h3>Microphones and guests</h3>
+  <figure><img src="img/set-inputs.jpg" alt="Settings – microphones and guests"></figure>
+  <ol class="steps">
+    <li>For each person tick a channel to <b>use</b> it, give it a <b>name</b> (e.g. “Host”, “Guest”) and pick their microphone as the <b>device</b>.</li>
+    <li>Set the <b>preamp gain</b> so that the mixer's level meter reaches roughly the yellow range when speaking normally.</li>
+    <li>Leave <b>“Talkover”</b> ticked: while the microphone is on, the music is automatically turned down.</li>
+  </ol>
+  <div class="box tip"><b class="t">Remote guests</b>
+    <p>Set Discord, Teams or Zoom to its own playback device (e.g. a virtual audio cable) and choose it for the <b>Aux</b> channel as the playback to capture. So that your guests can hear the show, feed the broadcast signal through the second monitor output into the conferencing program as its microphone.</p>
+    <p><b>Music only on demand:</b> if the guest should not hear the music all the time, switch on the option for music on the second monitor output only at the press of a key, under Settings → Audio. The second output then carries only your microphones, never the Aux guest line (so guests do not hear themselves). Music and carts are added while the guest music switch (command <code>GUESTMUSIC ON/OFF</code>) is on. Assign the command to a key under Settings → Keyboard or call it from the menu; Radiofrog announces whether the guest now hears the music. The music fades in and out softly.</p>
+  </div>
+</section>
+
+<section class="chapter">
+  <h2><span class="no">5</span>Connecting to laut.fm</h2>
+  <p class="lead">Radiofrog streams directly to laut.fm. As soon as the connection is up, your live show runs on your station; if you disconnect, your normal laut.fm programme continues.</p>
+  <h3>Getting the login details</h3>
+  <p>Log in to laut.fm, open your station's administration and look for the area for <b>live broadcasts</b>. It lists <b>server</b>, <b>port</b>, <b>user</b> and <b>password</b>. The <b>mount point</b> is the name of your station.</p>
+  <h3>Entering them in Radiofrog</h3>
+  <ol class="steps">
+    <li>Open <span class="path">File → Settings → Stream (encoder)</span> and add a stream.</li>
+    <li><b>Name:</b> e.g. “laut.fm”. <b>Server type:</b> Icecast 2 (also laut.fm).</li>
+    <li>Take <b>server address</b> and <b>port</b> from the laut.fm administration.</li>
+    <li><b>Mount point:</b> <code>/</code> plus your station name, e.g. <code>/mystation</code> – <b>not</b> <code>/live</code>. For a laut.fm server address Radiofrog fills it in itself. <b>Username</b> and <b>password</b> as given by laut.fm.</li>
+    <li><b>Format MP3</b>, <b>bitrate 192 kbit/s</b> (128 kbit/s if you get dropouts). Enter the <b>station name</b>.</li>
+    <li>Leave <b>“Reconnect automatically after disconnection”</b> ticked and press <b>OK</b>.</li>
+  </ol>
+  <div class="box tip"><b class="t">Shaky connection?</b><p>Below the reconnect option there is the <b>live buffer</b> (15 to 90 seconds, 0 = default): it bridges dropouts, but listeners hear you a little later. The option not to cut off the running AutoDJ track lets you go on air only after that track has ended. Without these settings nothing changes.</p></div>
+  <h3>Title display</h3>
+  <p>At the start of each track Radiofrog sends “Artist – Title” to laut.fm. <b>Jingles and ads</b> are <b>not</b> shown by default; instead the last title stays, or the station name or your own text appears. Carts never send a title.</p>
+  <div class="box warn"><b class="t">Password</b><p>The password is stored encrypted and only works with your Windows account. On another computer you have to enter it again.</p></div>
+</section>
+
+<section class="chapter">
+  <h2><span class="no">6</span>Music, loudness and cartwall</h2>
+  <h3>Library</h3>
+  <div class="grid2">
+    <div>
+      <p>Under <span class="path">File → Settings → Library → Add folder …</span> choose your music, jingle and ad folders. Radiofrog reads the tracks; it recognises jingles, ads and news by the folder name (e.g. “Jingles”, “Werbung”).</p>
+      <p>In the <b>Library</b> tab you search by artist or title. Double-click appends a track to the playlist, dragging puts it at a particular position or onto a cart button.</p>
+      <p><b>Trash:</b> tracks you remove from the playlist (<kbd>Del</kbd>, right-click or dragging onto the trash tab) go to the <b>Trash</b> tab next to the log. From there you can drag them back to the playlist, a player or a cart button; <kbd>Enter</kbd> appends the track to the playlist again, <kbd>Del</kbd> deletes it for good. You configure this under <span class="path">Settings → Playlist and automation</span> (start with an empty playlist, use the trash, empty it on exit).</p>
+    </div>
+    <figure style="margin-top:0"><img src="img/library.jpg" alt="Library"></figure>
+  </div>
+  <h3>Loudness and broadcast level</h3>
+  <figure><img src="img/set-lautheit.jpg" alt="Loudness normalisation"></figure>
+  <p>Music is mastered at very different volumes. Radiofrog measures every track according to the broadcast standard <b>EBU R128</b> and brings all of them to the same loudness (default <b>−18 LUFS</b>, under <span class="path">Settings → Playlist and automation</span>). In addition the <b>broadcast level</b> automation gently steers the whole show (music and voices) to <b>−14 LUFS</b>, and the <b>microphone auto gain</b> lifts quiet voices (both under audio outputs and microphones).</p>
+  <h3>Cartwall</h3>
+  <p><b>Without a mouse:</b> Alt+C jumps to the cartwall. Arrow keys select a cart, Enter or Space starts/stops it. Escape fades out all carts (default). For direct access from other areas you can assign, for example, Ctrl+1 to <code>CARTWALL 1 START/STOP</code> under Settings → Keyboard. The number refers to the current cart page. These keys work inside Radiofrog, not system-wide.</p>
+  <p><b>Direct cart shortcuts:</b> under <span class="path">File → Settings → Keyboard → Direct cartwall shortcuts</span> choose a cart from 1 to 64 or a page action and add your own key. The presets add Alt+F1 to F12 for carts 1–12, Alt+Shift+F1 to F12 for carts 13–24 and Alt+Page up/down to change pages. Keys already in use are skipped and reported. Save with OK. Carts running on the old page are not stopped by a page change.</p>
+  <p><b>Microphone and talkover:</b> switching a microphone on puts the voice on air. Talkover lowers the music by the configured amount but does not open a microphone. By default an open microphone with ducking enabled already lowers the music. Manual talkover keeps it lowered regardless. Default keys: F9 for microphone 1, F6 for manual talkover. Alt+1/Alt+2 reads the current player status at any time without starting a track.</p>
+  <p><b>Quieter music in your headphones:</b> under Settings → Talkover you can lower players and carts only in your headphones or speakers, for example to hear your screen reader better. Stream, recording, the second monitor output, microphones and the guest line stay unchanged. The amount is set in decibels (default −12); the function is off at first.</p>
+  <p><b>Who is lowering the music?</b> The mixer tells you below the faders, and each channel shows when it is allowed to do so. For guest lines (Discord, Teams, Zoom) ducking is off from the start; if a guest line triggers it, Radiofrog announces it once. Switch it under Settings → Inputs.</p>
+  <p><b>Noise filter:</b> under Settings → Inputs each channel has the levels off, light, medium and strong. The filter removes constant noise (fans, hum, line noise) and dampens breathing and keyboard clatter in pauses. Sounds that occur together with the voice remain audible. For Discord, “medium” is a good start.</p>
+  <p><b>Microphone left on?</b> If a microphone (channel 1 to 4) is on for longer than configured while music is playing (default 60 seconds), a warning appears that the screen reader reads immediately. It repeats every minute until the microphone is off. Set it under Settings → Talkover; 0 switches it off.</p>
+  <figure><img src="img/cartwall.jpg" alt="Cartwall"></figure>
+  <ul>
+    <li><b>Assigning:</b> click an empty button and choose a file, or drag a file from the library or Explorer onto it.</li>
+    <li><b>Playing:</b> a click starts, a second click stops. A running cart is lit red; in the last seconds it blinks.</li>
+    <li><b>Right-click → Edit:</b> label, colour, loop (for music beds), volume, fade-out time.</li>
+    <li><b>Volume per button:</b> the vertical slider on the right of each button (top = 0 dB). Drag, use the mouse wheel or <kbd>+</kbd>/<kbd>−</kbd>; double-click = 0 dB.</li>
+    <li><b>Pages:</b> switch at the top (double-click renames). <b>Moving:</b> drag while holding <kbd>Shift</kbd>.</li>
+    <li><b>Save/load cartwall:</b> via the File menu – handy for different shows.</li>
+  </ul>
+</section>
+
+<section class="page"><h2>VST3 effects for the master output</h2>
+<p>Under <span class="path">File → VST3 plugins</span> or with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd> you can add up to four stereo effects. Choose from the list of installed packages or open a VST3 file or package folder. Plugin and Radiofrog must have the same architecture. Instruments, VST2, 32-bit plugins and external sidechain input are not supported for now.</p>
+<p>Loaded plugins start in bypass. Activate the selected plugin to put it on the master output; move it up or down to change the order. Stream, recording and the full monitor output are processed before the final limiter. Preview and local monitoring without your own microphones stay dry; Frogmix exports use their own mixer.</p>
+<p><b>Without a mouse:</b> Tab reaches all fields and buttons, arrow keys select plugin and parameter. Alt+A toggles active/bypass. Alt+P reaches the parameter list, Alt+W the current value and Alt+N the new value. Type the value in the plugin's units and apply it; the default button restores the reported default. While an operation is running, the signal briefly bypasses this effect. The optional original editor complements the native view; refresh the values to read in its changes. The accessibility of the original interface depends on the plugin; the published parameters remain reachable natively.</p>
+<p><b>Saving:</b> saving the settings or pressing Ctrl+S stores plugin states and order. After a restart, load and activate them deliberately; plugins do not start automatically. On a crash, timeout or invalid audio data the plugin concerned switches to bypass and an accessible message names the error. Test your own plugins with your actual audio hardware before a long broadcast.</p></section>
+
+<section><h3>Recording a voice link straight into the playlist</h3><p>Choose <b>Record moderation</b> in the playlist header or under actions. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F9</kbd> also starts and ends the recording. The first connected microphone is recorded; its on-air switch is not changed. Meanwhile the main view shows the duration and a button to finish. Start and end are announced; the running time is not read out constantly.</p><p>After finishing, the WAV file is inserted as a voice link after the running or already loaded track. Without such a track it goes before the next pending track. Without a connected microphone a warning appears. This works independently of the show studio and of recording the whole show. The command <code>VOICETRACK RECORD</code> can also be assigned to a key or MIDI control.</p></section>
+
+<section class="chapter">
+  <h2><span class="no">7</span>AKAI APC mini (optional)</h2>
+  <p class="lead">Just plug it in via USB – Radiofrog detects the APC mini (mk1 and mk2) and lights the buttons accordingly.</p>
+  <table>
+    <thead><tr><th>Control</th><th>Function</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Grid 8 × 8</td><td>Carts 1–64 of the current page. Green: assigned · red: playing · blinking: about to end</td></tr>
+      <tr><td class="k">Bottom buttons 1–8</td><td>Player A · Player B · preview A · preview B · next · automation · talkover · stop carts</td></tr>
+      <tr><td class="k">Right buttons 1–8</td><td>Microphones 1–4 · Aux/guests · fade out carts · next cart page · preview carts</td></tr>
+      <tr><td class="k">Faders 1–9</td><td>Player A · Player B · volume of cart 1 to cart 7 (can be changed to all carts, microphones, aux, master)</td></tr>
+    </tbody>
+  </table>
+  <figure><img src="img/set-midi.jpg" alt="Remote control"><figcaption>Settings → Remote control (MIDI): every button, fader and knob of any controller can be assigned with MIDI learn; existing MIDI assignments can be imported.</figcaption></figure>
+  <h3>Your own controller: MIDI learn</h3>
+  <p>Any MIDI device can be assigned, for example a Korg nanoKONTROL2. You do not need to know key codes or commands.</p>
+  <ol class="steps">
+    <li>Open <span class="path">Settings → Remote control (MIDI)</span> and choose to assign a button or fader by MIDI learn.</li>
+    <li>Operate a button, fader or knob on the controller. Radiofrog recognises it and announces it as text.</li>
+    <li>Pick the action from the searchable list, e.g. microphone 1 on/off or cart 5 start/stop (arrow keys or search field, <kbd>Enter</kbd> saves).</li>
+    <li>With “save and learn next” you assign several controls in a row. If a control is already assigned, Radiofrog tells you to what; the old assignment is only replaced when you save.</li>
+  </ol>
+  <p>The assignment list shows the action in plain words; the command text is under the advanced command field. MIDI learn is new and has not been tried with every controller. Imported assignments and the AKAI APC mini work as before.</p>
+</section>
+
+<section class="chapter">
+  <h2><span class="no">8</span>Preparing your show</h2>
+  <ol class="steps">
+    <li><b>Fill the show automatically:</b> choose <b>Fill show …</b> in the actions menu above the playlist (or <kbd>Ctrl</kbd>+<kbd>L</kbd>). Enter the length of the show (e.g. 1:00) or the end time, plus number and length of your talk breaks. Radiofrog subtracts those and the tracks already planned and fills the rest with as many random songs as fit – only music with artist and title in its metadata, no duplicates, never the same artist twice in a row. If you like, automation pauses at the talk breaks. Only one style of music? In the <b>Folder</b> tab select the folder (e.g. “80s”), open its context menu (right-click or menu key) and choose <b>Fill show from this folder …</b>. The folder must belong to the library. Under <b>Restrict selection</b> there is the switch <b>Only tracks from this year</b> (by the year in the tags). Without a folder you can also use a <b>Mix</b>: choose decade or genre; Radiofrog sorts the library into groups from the tags. Each group has a <b>slider</b> (left/right arrows in steps of five, page up/down in steps of twenty, Home = 0) showing how much of the show comes from it. The sliders are ratios and are scaled to 100 %.</li>
+    <li><b>Fill the playlist by hand:</b> drag tracks from the library into the playlist. Radiofrog recalculates the start times on the left. At the top you see how many tracks are pending and when the playlist ends.</li>
+    <li><b>Order:</b> move entries with the mouse (or <kbd>Ctrl</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd>). <b>Right-click</b> opens all actions.</li>
+    <li><b>Check cue points</b> (optional): right-click → edit cue points and title. Radiofrog sets them automatically – silence is skipped and the next track starts as the old one fades away.</li>
+    <li><b>Re-plan and clear the playlist:</b> the actions menu can reschedule all tracks, resetting played, skipped and failed ones. The button to clear the playlist empties it with one click and stops running playlist tracks and automation. <kbd>Shift</kbd>+<kbd>L</kbd> does the same after asking for confirmation. Saved M3U files are loaded via Open.</li>
+    <li><b>Intro end by ear:</b> press F2 to open the title editor. Outside text fields <kbd>P</kbd> starts playback at cue-in on the preview device. Press <kbd>I</kbd> when the vocals start; Radiofrog confirms the time. In a text field use <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>. Save keeps the point, Cancel discards it. You need a preview device.</li>
+    <li><b>Intro end in the cue editor:</b> right-click → edit cue points and title → set “intro end” where the vocals begin. While the intro plays, Radiofrog shows a large countdown above the playlist and remembers the point for this file.</li>
+    <li><b>Stop markers:</b> right-click → <b>Pause automation afterwards</b> – e.g. before a talk break or an interview.</li>
+    <li>Put the jingles and music beds for the show on the <b>cartwall</b>.</li>
+    <li>Set up <b>recording</b> (optional): <span class="path">Settings → Recording</span> – folder, MP3 and bitrate.</li>
+  </ol>
+  <div class="grid2">
+    <figure><img src="img/context.jpg" alt="Playlist context menu"><figcaption>Right-click on a playlist entry.</figcaption></figure>
+    <figure><img src="img/cue.jpg" alt="Cue editor"><figcaption>Cue editor: choose a point and click into the waveform – or type the time.</figcaption></figure>
+  </div>
+</section>
+
+<section class="chapter">
+  <h2><span class="no">9</span>Going live – step by step</h2>
+  <h3>Checklist before the show</h3>
+  <ul class="check">
+    <li>Headphones on, speakers off</li>
+    <li>Microphones in the mixer: level visible when you speak (even while switched off)</li>
+    <li>Playlist and cartwall prepared</li>
+    <li>Other programs with sound closed</li>
+    <li>Stable internet (ideally by cable)</li>
+    <li>Optional: APC mini plugged in (MIDI dot at the top is green)</li>
+  </ul>
+  <h3>On air</h3>
+  <figure><img src="img/top.jpg" alt="Top bar"></figure>
+  <ol class="steps">
+    <li><b>Connect the stream:</b> click the stream button at the top (e.g. “laut.fm”). After a few seconds the dot turns <b>green</b> and shows the bitrate – you are now live on laut.fm.</li>
+    <li><b>Check:</b> open the <b>encoder</b> tab at the bottom right. It shows status, level, the actual data rate and the title sent. If you listen on your laut.fm page, your stream is a few seconds behind – that is normal.</li>
+    <li><b>Record</b> (optional): click <b>REC</b> – the show is recorded.</li>
+    <li><b>First track:</b> in <b>Assist</b> mode you start tracks yourself (<b>▶ Start</b>, <kbd>F1</kbd>/<kbd>F2</kbd> or <b>Next</b> = <kbd>Space</kbd>). With <b>Automation</b> (<kbd>F5</kbd>) tracks follow each other on their own.</li>
+    <li><b>Talking:</b> switch the microphone <b>ON</b> in the mixer (<kbd>F9</kbd>–<kbd>F12</kbd> or a right-hand button on the APC). <b>ON AIR</b> lights red and the music is lowered automatically (talkover). Switch it <b>OFF</b> afterwards.</li>
+  </ol>
+</section>
+
+<section class="chapter">
+  <h2><span class="no">10</span>During the show</h2>
+  <figure><img src="img/mixer.jpg" alt="Mixer"></figure>
+  <table>
+    <thead><tr><th>You want to …</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>start the next track now</td><td><b>Next</b> or <kbd>Space</kbd> – the running track fades out</td></tr>
+      <tr><td>fade out a track softly</td><td><b>◢ Fade out</b> in the player or <kbd>F7</kbd> / <kbd>F8</kbd> (duration under Playlist and automation)</td></tr>
+      <tr><td>talk over an intro</td><td>“Intro” in the player shows how long the music continues without vocals</td></tr>
+      <tr><td>lower the music manually</td><td><b>Talkover</b> at the top or <kbd>F6</kbd></td></tr>
+      <tr><td>play a jingle</td><td>click a cart button or press a grid button on the APC mini</td></tr>
+      <tr><td>stop all carts</td><td><b>All off</b> above the cartwall or <kbd>Esc</kbd></td></tr>
+      <tr><td>preview something</td><td><b>PFL</b> in the player (<kbd>F3</kbd>/<kbd>F4</kbd>) – only on the preview device, not on air</td></tr>
+      <tr><td>adjust volumes</td><td>faders in the player or mixer, mouse wheel, arrow keys; double-click = default</td></tr>
+      <tr><td>pause automation</td><td><b>Assist</b> at the top or <kbd>F5</kbd></td></tr>
+    </tbody>
+  </table>
+  <h3>Ads (mandatory for laut.fm live shows)</h3>
+  <p>For live shows laut.fm requires <b>one ad trigger per half hour</b>, with at least <b>15 minutes</b> between two. laut.fm then inserts up to three ads for each listener. The <b>Ads</b> button at the top of Radiofrog shows the state:</p>
+  <ul>
+    <li><b>Possible</b> – not due yet; the button shows until when.</li>
+    <li><b>Due</b> (yellow) – still open in this half hour. With the automatic mode Radiofrog books the ad at laut.fm <b>for the next track change</b>, so it runs exactly between two tracks.</li>
+    <li><b>Now!</b> (red, blinking) – only a few minutes left. A click triggers immediately; in the last minute the automatic mode does it itself.</li>
+    <li><b>Done</b> – the next one is allowed 15 minutes later at the earliest.</li>
+  </ul>
+  <p><b>Trigger in the title:</b> if a jingle is called, for example, <code>AD_BREAK Superradio Jingle</code> (also <code>AD_BREAK_BEFORE</code>, <code>AD_BREAK_AFTER</code> or <code>START_AD_BREAK</code> in title or artist), it is itself the ad trigger: Radiofrog always sends it as a title to laut.fm and counts the half hour as done. With <code>AD_BREAK_AFTER</code> the ad follows the jingle, otherwise it comes before. Listeners only see “Superradio Jingle”.</p>
+  <p>Settings are under <span class="path">Settings → laut.fm: ads and news</span>. Read the status: <kbd>Alt</kbd>+<kbd>W</kbd>. For MIDI/keyboard there is the command <code>ADBREAK</code>.</p>
+  <h3>News from laut.fm</h3>
+  <p>The <b>News</b> button at the top fetches the current edition from laut.fm (news + weather, news only or weather only) and schedules it <b>next</b> – or plays it <b>immediately</b>. Enter station and API key once under <span class="path">Settings → laut.fm</span> (pasting the whole address from laut.fm is enough).</p>
+  <div class="box tip"><b class="t">If the connection drops</b>
+    <p>Radiofrog reconnects automatically (after 3, 6, 12 … seconds). The stream button shows the countdown, the encoder status the reason. The music keeps playing meanwhile.</p>
+  </div>
+</section>
+
+<section class="chapter">
+  <h2><span class="no">11</span>Ending the show</h2>
+  <ol class="steps">
+    <li>Last talk break, then switch the microphones <b>OFF</b> – ON AIR goes out.</li>
+    <li>Let the running track finish or end it with <b>◢ Fade out</b>. Set automation to <b>Assist</b>.</li>
+    <li>Click the stream button at the top and click <b>again within 3 seconds</b> (protection against accidental disconnection). laut.fm takes over with your normal programme.</li>
+    <li>Click <b>REC</b> to end the recording. The file is in <span class="path">Music\Radiofrog Recordings</span> (File → open recordings folder).</li>
+    <li>What was played is listed in the <b>broadcast log</b> (log tab, also saved as CSV under Documents).</li>
+  </ol>
+  <div class="box tip"><b class="t">On closing</b><p>If music, a stream or a recording is still running, Radiofrog asks before quitting. Playlist, cartwall and settings are saved automatically.</p></div>
+</section>
+
+<section class="chapter">
+  <h2><span class="no">12</span>Keyboard shortcuts</h2>
+  <div class="grid2">
+    <table>
+      <thead><tr><th>Key</th><th>Show</th></tr></thead>
+      <tbody>
+        <tr><td class="k"><kbd>F1</kbd> / <kbd>F2</kbd></td><td>Start or stop player A / B</td></tr>
+        <tr><td class="k"><kbd>F3</kbd> / <kbd>F4</kbd></td><td>Preview player A / B</td></tr>
+        <tr><td class="k"><kbd>F5</kbd></td><td>Automation on/off</td></tr>
+        <tr><td class="k"><kbd>F6</kbd></td><td>Talkover on/off</td></tr>
+        <tr><td class="k"><kbd>F7</kbd> / <kbd>F8</kbd></td><td>Fade out player A / B</td></tr>
+        <tr><td class="k"><kbd>F9</kbd>–<kbd>F12</kbd></td><td>Microphone 1–4 on/off</td></tr>
+        <tr><td class="k"><kbd>Space</kbd></td><td>Next track</td></tr>
+        <tr><td class="k"><kbd>Esc</kbd></td><td>Fade out all carts</td></tr>
+        <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>O</kbd> / <kbd>S</kbd></td><td>Open / save playlist</td></tr>
+        <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>,</kbd></td><td>Settings</td></tr>
+        <tr><td class="k"><kbd>Del</kbd></td><td>Remove selected playlist entries</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th>Key</th><th>Read out and jump</th></tr></thead>
+      <tbody>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>1</kbd> / <kbd>2</kbd></td><td>State of player A / B</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>R</kbd></td><td>Remaining time</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>N</kbd></td><td>Next track</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>E</kbd></td><td>End of playlist</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>M</kbd></td><td>Which microphones are on</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>S</kbd></td><td>Stream and recording</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>V</kbd></td><td>Levels</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>P</kbd>/<kbd>C</kbd>/<kbd>B</kbd>/<kbd>X</kbd></td><td>To playlist, cartwall, library, mixer</td></tr>
+        <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>F6</kbd></td><td>Next area (also <kbd>F6</kbd> if set up that way)</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>W</kbd> / <kbd>U</kbd></td><td>Ads / time of day</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd> or <kbd>F10</kbd></td><td>Menu bar</td></tr>
+        <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>Plus</kbd>/<kbd>Minus</kbd></td><td>Larger/smaller interface</td></tr>
+        <tr><td class="k"><kbd>Ctrl</kbd>+<kbd>F1</kbd></td><td>Show all keys</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>All broadcast keys can be changed under <span class="path">Settings → Keyboard</span>. <b>Space on a button</b> presses the button (Windows standard); in lists and elsewhere it means “Next”.</p>
+  <h3>Your own cart and recording keys</h3><p>Under Settings → Keyboard you can also assign Alt+F1, Ctrl+F1 and Win+F1. The capture button records the combination you press. Carts use, for example, <code>CARTWALL 1 START/STOP</code>. To record with R, assign R to <code>RECORD ON/OFF</code> or <code>RECORD START/STOP</code>. Holding a key does not trigger repeatedly, and in text fields R stays a letter. Your own keys take precedence over built-in ones; help stays available in the Help menu. Combinations reserved by Windows are rejected with a message.</p>
+  <h3>Quieter music in your headphones</h3><p>Under Settings → Keyboard one button adds these keys: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd> switches the function on and off, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Page down</kbd> makes the music in your headphones 3 dB quieter, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Page up</kbd> louder again. Radiofrog announces the value. The actions behind them are <code>MONITORMUSIC ON/OFF</code>, <code>MONITORMUSIC DOWN</code> and <code>MONITORMUSIC UP</code>, which you can also choose for MIDI buttons.</p>
+  <h3>With screen reader and braille</h3><p>Under Appearance and accessibility → status output choose between speech and NVDA braille, speech only, and NVDA braille only. Leave event messages on so that remaining-time warnings also appear on the braille display. The braille test sends a test message to NVDA, which must be running with a braille display set up. A practical test with real hardware is still outstanding.</p>
+  <h3>With a screen reader</h3>
+  <p>Radiofrog is a real Windows interface: every button, list and fader is labelled for NVDA, JAWS and Windows speech output. Faders name their value in dB, playlist entries title, artist, length and state. Radiofrog announces track start, microphones, stream, ads and remaining times itself – via NVDA or JAWS directly, otherwise via Windows (set under <span class="path">Settings → Appearance and accessibility</span>, where you can also test an announcement). <kbd>F6</kbd> or <kbd>Ctrl</kbd>+<kbd>F6</kbd> moves between playlist, players, cartwall, library, mixer and top bar; the cartwall is operated with the arrow keys in the 8×8 grid.</p>
+</section>
+
+<section class="chapter">
+  <h2><span class="no">13</span>If something does not work</h2>
+  <table>
+    <thead><tr><th>Problem</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td><b>Echo or distortion</b></td><td>Settings → audio outputs: set the <b>second monitor output</b> to “Off” (it must not be the same device as the broadcast output). Speakers off, use headphones.</td></tr>
+      <tr><td><b>I hear my voice delayed (echo)</b></td><td>Mixing in the computer takes about 0.1 s. By default Radiofrog does not send your own microphones to your headphones (stream and recording contain them, of course). Hear yourself without delay through “direct monitor” on your audio interface or the headphone jack of your USB microphone. Also check in Windows: microphone properties → “Listen” → “Listen to this device” off.</td></tr>
+      <tr><td><b>Music is too loud</b></td><td>Switch loudness normalisation on (Playlist and automation). Newly added tracks are measured first – wait a moment. Set the target loudness to e.g. −20.</td></tr>
+      <tr><td><b>Stream: wrong user/password</b> (401/403)</td><td>Check the details in the laut.fm administration. Is live broadcasting enabled? Mount point = <code>/stationname</code>.</td></tr>
+      <tr><td><b>Stream: mount point already in use</b> (409)</td><td>Another program or a second computer is streaming to your station. Stop it there.</td></tr>
+      <tr><td><b>Stream: “500 Internal Server Error”</b></td><td>Wrong mount point. For laut.fm it must be <code>/stationname</code>, not <code>/live</code>.</td></tr>
+      <tr><td><b>Stream: too many connection attempts</b> (429)</td><td>laut.fm blocks briefly after many failed attempts. Wait a few minutes; Radiofrog retries every 2 minutes.</td></tr>
+      <tr><td><b>Stream cannot be stopped</b></td><td>Click the stream button at the top and confirm (protection against accidental disconnection).</td></tr>
+      <tr><td><b>Stream: server address not found</b></td><td>Check the spelling of the address (without <code>http://</code>) and your internet connection.</td></tr>
+      <tr><td><b>Microphone stays silent</b></td><td>Settings → microphones: channel in use, right device chosen? Windows privacy: allow microphone access for desktop apps. The device state is shown below the channel in the mixer.</td></tr>
+      <tr><td><b>Title display wrong or missing</b></td><td>Stream → sending titles to the server must be on; jingles and ads are left out deliberately. Change a track's type in the cue editor.</td></tr>
+      <tr><td><b>APC mini does not light up</b></td><td>Close other MIDI programs and replug the device. Settings → Remote control: LED feedback on.</td></tr>
+      <tr><td><b>A file will not play</b></td><td>Radiofrog plays MP3, AAC/M4A, WAV, FLAC and WMA. On Windows N editions install the Media Feature Pack.</td></tr>
+      <tr><td><b>Interface does not start</b></td><td>Quit and restart Radiofrog. If that does not help, look at <span class="path">%LOCALAPPDATA%\Radiolist\fehler.log</span>.</td></tr>
+    </tbody>
+  </table>
+  <h2>Show studio: build a show and render it as MP3</h2>
+  <figure><img src="img/studio-hell.jpg" alt="Show studio with running order of music and voice links, transitions and buttons for recording and rendering"><figcaption>The show studio on Linux; on Windows it looks and works the same.</figcaption></figure>
+  <p>The show studio replaces Frogmix and shows every element in its own lane. Open it with Ctrl+Shift+F2 or via the playlist actions. Selected playlist tracks are taken over directly.</p>
+  <p><b>Timeline:</b> every track, jingle and voice link has its own lane with waveform, cue in, cue out, fades and times. <b>Dragging</b> moves an element; it snaps to the edges of the others (yellow line). Dragging the <b>edges</b> trims it (cue in/out; the audio stays in place). The <b>blue handles</b> at the top set fade-in and fade-out. Where two elements overlap they crossfade automatically; a voice link over music ducks the music.</p>
+  <p><b>Preview:</b> a click in the timeline sets the cursor; Space plays 30 seconds from there on the preview device, or start from second 0; Ctrl+full stop stops. Zoom with + and −, Ctrl+mouse wheel or show the whole programme. Undo and redo with Ctrl+Z/Y.</p>
+  <p><b>Without a mouse:</b> on the timeline left/right move the element by 0.1 seconds (1 second with Shift), up/down select the lane, Del removes. Below it are the running order list (Alt+arrow reorders) and fields for start, cue in, cue out, fade in, fade out, overlap with the previous element and the default transition. Auto-arrange puts everything back in sequence.</p>
+  <p><b>Render:</b> choose to render the show as MP3, then location and quality. It is mixed within seconds without being played.</p>
+  <p><b>Record a voice link:</b> Ctrl+R starts recording through your connected microphone and the same key ends it. The file is stored in the folder for Radiofrog voice links and appears in the show at once. With the option to talk over the intro of the previous music, the voice is placed over its beginning and the music is lowered.</p>
+  <p><b>Also:</b> all tracks can be brought to the same loudness, shows can be saved and opened, and a numbered text list with start times can be written. The studio announces every step.</p>
+  <h2>APC mini: assigning cart colours on the device</h2>
+  <p>Shift + right button 8 on the APC mini (or the Live menu) switches colour mode on. Right buttons 1–8 choose the brush (red, orange, yellow, green, turquoise, blue, purple, pink). Pressing a cart pad colours it. Bottom button 1 shows the whole palette on the grid, 2 removes the colour, 3 and 4 page through the carts, 5 announces the brush, 8 ends the mode. There are also colour schemes and an LED test under Settings → Remote control (MIDI).</p>
+  <h2>Guests via Discord, Teams or Zoom</h2>
+  <p>The “Aux / guests” input is marked with a headset symbol in the mixer, your own microphones with a microphone symbol. Linux: the button to set up a Discord cable under the audio input settings creates the output device “Radiofrog-Discord”; choose it as the output in Discord. Windows: the button to set up the guest input switches Aux / guests to Windows playback; Radiofrog itself should then play on a different output.</p>
+  <h2>Listener statistics: Icecast and laut.fm</h2>
+  <figure><img src="img/hoerer-hell.jpg" alt="Listener statistics window with listener count, peak, mount points and history"></figure>
+  <p>Under <b>Settings → Listener statistics</b> choose the source. <b>Your own Icecast server:</b> enter address, port (usually 8000), admin user, admin password and mount point; tick https for an encrypted server. <b>laut.fm:</b> just the station name (empty = the name from the laut.fm settings), no password needed.</p>
+  <p>Open the window via the Live menu. It shows the current listener count, the peak, all mount points and the latest changes, and can refresh or read out the number. <b>Key:</b> Ctrl+Shift+H reads the count. <b>Monitoring:</b> when switched on in the Live menu, Radiofrog checks every 30 seconds (10 to 600 adjustable) and announces listeners joining and leaving. If the server is unreachable or the password wrong, it says so once and reports when it is back.</p>
+  <h2>Notes for the live show</h2>
+  <figure><img src="img/notizen-hell.jpg" alt="Main view with the notes tab open at the bottom right"></figure>
+  <p>Next to library, folders, log and encoder there is the <b>Notes</b> tab: a free text field for running order, names and hints. The text is saved as you type and restored at the next start. <b>Ctrl+Shift+N</b> jumps into the field. <b>View → Show notes</b> hides or shows the tab; the text is kept.</p>
+  <h2>Sound package for several stations</h2>
+  <p>You run several stations from one shared playlist, but each should hear its own element at certain points, such as its own jingle? That is what the <b>sound package</b> is for: a single playlist entry with a separate file for every station behind it. Every configured stream is a station.</p>
+  <p><b>Creating it:</b> playlist actions → <b>Create sound package …</b> (or right-click into the empty playlist). Radiofrog asks for the file for each station in turn.</p>
+  <p><b>Playback:</b> each station hears only its own file. If all files have the same length (difference up to 0.03 seconds), the shared programme continues for all at the same time. Microphones, carts and talkover affect all stations equally.</p>
+  <p><b>Different lengths</b> are allowed: the programme continues as soon as the shortest file ends. A station with a longer file plays it to the end; its programme is buffered meanwhile and played time-shifted. Radiofrog announces this. <b>Let time-shifted stations catch up</b> in the playlist actions jumps everyone back to the running programme. The buffer is a temporary file on disk, up to two hours. Monitoring and recording follow the shortest file.</p>
+  <h2>Cloning a stream</h2>
+  <p>Under <b>Settings → Encoder/streams</b> every configured stream has the button <b>Clone this stream</b>. The copy takes over all settings; then adjust name, mount point and, if needed, password.</p>
+  <h2>Track actions and cue files for pre-produced shows</h2>
+  <p><b>Disconnect the stream or stop recording at a certain track:</b> open a track's context menu (Shift+F10) and choose to disconnect the stream and/or stop the recording when this track starts. Radiofrog announces it, the line is marked accordingly and the screen reader names the action. Choose the same item again to switch it off. This way a show with a closing track ends cleanly without anyone at the computer.</p>
+  <p><b>Cue file when recording:</b> with <b>Create a cue file with the track times</b> under <b>Settings → Recording</b> the recorder writes a <code>.cue</code> file of the same name with artist, title and exact start time of each track.</p>
+  <p><b>Pre-produced show with title display:</b> if you later put the recorded show into the playlist and the <code>.cue</code> file lies next to it, Radiofrog reads it automatically and sends artist and title at each mark to the stream title display (Icecast and Shoutcast). The broadcast log gets the titles too. Cue files from other programs in the standard format (<code>TRACK</code>, <code>TITLE</code>, <code>PERFORMER</code>, <code>INDEX 01</code>) work as well.</p>
+  <h2>Mixer: broadcast level and status</h2>
+  <p>On the right of the mixer are the <b>broadcast level</b> (current loudness in LUFS and the correction in dB) and a status line for stream and recording. <kbd>Alt</kbd>+<kbd>L</kbd> reads both. Each display there can be hidden under <b>View → Mixer displays</b> or in the appearance settings.</p>
+  <h2>Third player</h2>
+  <p>For more room to crossfade or prepare, add <b>player C</b>: with the plus at the right edge of the players, via <b>View → Third player (C)</b>, with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>3</kbd> or in the view settings. Removing it works the same way, but only while player C is not playing. It gets its own fader, <kbd>Alt</kbd>+<kbd>3</kbd> reads it out, and keys can be assigned as for A and B. By default there are two.</p>
+  <h2>Adjusting the window</h2>
+  <p>Under <b>View → Adjust window …</b> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd>) you decide where players, playlist, cartwall, library and mixer sit and how large they are. <b>With the mouse:</b> drag in the middle to move, at edges and corners to resize. <b>Without a mouse:</b> <kbd>Tab</kbd> selects the area, arrow keys move it, <kbd>Shift</kbd>+arrows resize it, <kbd>Ctrl</kbd> uses larger steps. Radiofrog announces the new position, which areas it covers and why something is not possible. <kbd>Enter</kbd> or <b>Done</b> saves, <kbd>Escape</kbd> or <b>Cancel</b> discards, the default button restores the original layout. Adjusting is off in the simple view.</p>
+  <h2>Simple view</h2>
+  <p>Switch between the full interface and a calm one with <b>Ctrl+Shift+E</b>, via the View menu or in the appearance settings. The simple view shows only the running track with remaining time, the playlist and the most important buttons: Automation, Assist, Next, streams and clock. In the playlist Tab and Shift+Tab do nothing so you cannot get lost; use the arrow keys, the context menu and the menu bar (<b>Alt</b> or <b>F10</b>). <b>F6</b> jumps to the top bar and back.</p>
+  <h2>Music database</h2>
+  <figure><img src="img/musikdb-hell.jpg" alt="Music database window with search field, filters and a table of tracks"></figure>
+  <p>Open it with <b>File → Music database</b> or <b>Ctrl+Shift+M</b>. It lists all tracks of your library with artist, title, album, genre, year, tempo (BPM), length, mood, rating, play count and last played. Screen readers read the table cell by cell with column headings.</p>
+  <p><b>Search and filter:</b> the search field covers artist, title, album, genre, year, mood, comment and your own fields; all words must occur. Type, genre, mood, year range, minimum rating and “not played for … days” narrow the results; one option shows only never-played tracks. Sort via the sort list or a column heading.</p>
+  <p><b>Into the playlist:</b> select tracks (Shift or Ctrl for several) and press Enter. They go to the end of the playlist.</p>
+  <p><b>Editing:</b> F2 opens title, artist, album, genre, year, tempo, mood, rating (0 to 5), comment and your own fields. With several tracks selected only the fields you fill in are applied. On request Radiofrog writes title, artist, album, genre, year, tempo and comment into the audio file; mood, rating and own fields are kept in the database only.</p>
+  <p><b>Play counter:</b> every track that goes on air is counted with date and time. Define your own fields under <b>Settings → Library → Music database</b>.</p>
+  <p><b>Filling shows from the database:</b> under <b>Settings → Library → Fill show</b> restrict filling to genres or moods, rest recently played tracks for a while and prefer tracks not played for a long time.</p>
+  <h2>Pre-production: hearing and shaping transitions</h2>
+  <figure><img src="img/vorproduktion.jpg" alt="Pre-production editor with running order and stacked waveforms"><figcaption>Running order on the left, selected transition on the right. Details are collapsed at first.</figcaption></figure>
+  <p>Select several playlist items and press F2, or use Ctrl+Shift+F2. The editor opens a working copy and shows the transition from the first to the second item.</p>
+  <p><b>Normal workflow:</b> pick a track on the left. Its predecessor and the track appear as separate waveform lanes on one time axis. Ctrl+Space or the preview button plays the transition on the preview device only; Ctrl+full stop stops. Alt+Left and Alt+Right go to the previous or next transition.</p>
+  <p>Change the entry point with “earlier” and “later” or Ctrl+Left/Right; the step size is chosen next to them. Following items move together so their transitions are kept. A voice link laid over music moves within its music bed without taking the following songs along. Overlap or gap is also described in words, so no mouse is needed.</p>
+  <p>The soft crossfade sets a two-second transition (less for short items). Speech over music places the item over the previous song: if it fits into the ramp it ends where the ramp ends, otherwise it starts shortly after the music. The music is lowered by 12 dB. More options offer a direct cut, the original transition for comparison, zoom and preview position.</p>
+  <p>Undo and redo are Ctrl+Z/Y while no text field is active. Advanced cue points, title, type, level, exact start times and ducking are under details; only fields you actually change are applied to the selection. Ctrl+A in the running order edits several items together.</p>
+  <p>Items can be moved, removed and added; the remaining ones are joined with soft transitions. Taking title data over into the playlist updates the tracks and cue points; if an affected track is playing, the whole transfer is refused.</p>
+  <p>Export (Ctrl+E) saves the production as stereo WAV, 48 kHz, 16 bit; it can be cancelled and keeps an existing target file on error. The finished show can be inserted into the playlist. Projects are saved and loaded with Ctrl+S/O; source files stay where they are. Peak limiter at −1 dBFS, no automatic loudness normalisation. Limits: 500 items, six hours, 16 items at once.</p>
+  <p><b>Preview in the cue editor:</b> set up a preview device under audio outputs, then preview from a point, the end or the ramp (Ctrl+Alt+Space, or Shift+click in the waveform). Nothing of it reaches the stream or the recording.</p>
+  <p><b>LED colours:</b> Settings → Remote control (MIDI) → LED colours. Choose colours for ready, playing, ending soon and preview, then apply. mk1 offers red, green and yellow; mk2 RGB. Blinking at the end can be switched off.</p>
+  <p><b>Using a screen reader:</b> Ctrl+F1 opens the keyboard help. Alt+P jumps to the playlist, Ctrl+Shift+P opens its actions. Alt+G reads the laut.fm check status and the warning for the selected track; Ctrl+Shift+R opens the full details. In the cue editor select a time field with Tab and enter the time; Ctrl+Space previews from there. Colours and waveform are not needed to operate it.</p>
+  <p><b>Station check:</b> enter your laut.fm station in the laut.fm settings or use the station's stream host. The check runs automatically: known conflicts are marked red in the playlist with the reason at the track; missing information appears as hints. Repetitions and the limits of four tracks by one artist and three from one album within three hours, and three by one artist or two from one album in a row, produce warnings. The album can be added in the title editor. The API history is only an excerpt, so unknown tracks and missing tags prevent a complete check. Warnings do not block starting.</p>
+  <p>Basis of the rules: <a href="https://gvl.de/rechtenutzerinnen/lizenzierung-durch-die-gvl/webradio-und-ladenfunk">GVL – operating conditions for the music programme</a>. The built-in check does not replace a full check of all conditions.</p>
+  <p><b>Slow first start after booting:</b> the start screen names the current step and the library index loads in the background. Timings are logged to <span class="path">%LOCALAPPDATA%\Radiolist\startzeiten.log</span>.</p>
+  <div class="box tip"><b class="t">Getting help</b><p>Error messages appear at the bottom right of the window and in the encoder status. Crashes are logged to <code>%LOCALAPPDATA%\Radiolist\fehler.log</code>.</p></div>
+</section>
+</body>
+</html>

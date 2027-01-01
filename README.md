@@ -38,7 +38,9 @@ Accessibility notes (German): `BARRIEREFREIHEIT.md`. Licenses of bundled compone
 
 ## Manual
 
-Every release includes the manual as a PDF (German only for now). Source: `guide/guide.html`, build with `node guide/build.mjs`.
+Every release includes the manual as a PDF in English (`Radiofrog-Manual-EN.pdf`) and German (`Radiofrog-Anleitung.pdf`). Sources: `guide/guide.en.html` and `guide/guide.html`, build with `node guide/build.mjs`.
+
+Since 1.9.10 Radiofrog updates itself from the GitHub releases (Help → Check for updates), without any login.
 
 ## License
 

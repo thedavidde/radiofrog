@@ -19,6 +19,25 @@ namespace Radiofrog.Win
         {
             try { var old = Process.GetCurrentProcess().MainModule.FileName + ".old"; if (File.Exists(old)) File.Delete(old); }
             catch { }
+            UpdateInstalledVersion();
+        }
+
+        /// <summary>Mit dem Installer installiert? Dann die Versionsnummer unter „Installierte Apps“ nachziehen.</summary>
+        static void UpdateInstalledVersion()
+        {
+            try
+            {
+                using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Radiolist", true))
+                {
+                    if (k == null) return;
+                    var loc = (k.GetValue("InstallLocation") as string ?? "").TrimEnd('\\');
+                    var exeDir = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName).TrimEnd('\\');
+                    if (!string.Equals(loc, exeDir, StringComparison.OrdinalIgnoreCase)) return;
+                    var v = typeof(Updater).Assembly.GetName().Version.ToString(3);
+                    if (!Equals(k.GetValue("DisplayVersion"), v)) k.SetValue("DisplayVersion", v);
+                }
+            }
+            catch { }
         }
 
         /// <summary>Lädt, prüft und tauscht die Exe. null bei Erfolg (Neustart folgt), sonst der Fehler.</summary>
