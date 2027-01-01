@@ -8,9 +8,9 @@ Bedienbar mit Maus, Tastatur und Screenreader.
 
 ## Bildschirmfotos
 
-Aufgenommen unter Linux mit Beispieltiteln; unter Windows sieht Radiofrog sehr ähnlich aus.
+![Radiofrog unter Windows: zwei Player mit Wellenform, Playlist, Cartwall, Bibliothek und Mischpult](guide/img/windows.jpg)
 
-![Hauptfenster mit zwei Playern, Playlist, Cartwall und Mischpult](guide/img/overview.jpg)
+Sendungs-Studio und Musikdatenbank (unter Linux, mit Beispieltiteln):
 
 | Sendungs-Studio | Musikdatenbank |
 |---|---|
