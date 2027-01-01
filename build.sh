@@ -1,5 +1,5 @@
 #!/bin/sh
-# Baut Radiofrog aus dem Quelltext (.NET SDK 8 oder neuer, unter Linux oder Windows mit sh).
+# Baut Radiofrog aus dem Quelltext (.NET SDK 8, unter Linux oder Windows mit sh).
 set -eu
 cd "$(dirname "$0")"
 dotnet run --project tests

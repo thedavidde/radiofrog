@@ -42,7 +42,7 @@ namespace Radiofrog.Core
 
         void Status(string text, bool error = false) { _emit(new { type = "studio.status", text, error }); if (!error) _e.Say("info", text); else _e.Say("warn", text); }
 
-        void Push() { _undo.Push(JsonConvert.SerializeObject(_p)); if (_undo.Count > 60) { var a = _undo.Reverse().Skip(1).Reverse().ToArray(); _undo.Clear(); foreach (var s in a.Reverse()) _undo.Push(s); } _redo.Clear(); _dirty = true; }
+        void Push() { _undo.Push(JsonConvert.SerializeObject(_p)); if (_undo.Count > 60) { var a = _undo.Reverse().Skip(1).Reverse().ToArray(); _undo.Clear(); foreach (var s in Enumerable.Reverse(a)) _undo.Push(s); } _redo.Clear(); _dirty = true; }
 
         public void State(string message = null)
         {
