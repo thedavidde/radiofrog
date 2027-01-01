@@ -445,8 +445,11 @@ static partial class T
             Check(leds[69] == (0x90 | 69 << 8 | 1 << 16), "Automation-LED an");
             var leds2 = ApcFeedback.Compute(le, true);
             Check(leds2[56] == (0x9D | 56 << 8 | 5 << 16), "mk2: rot blinkend");
-            le.Settings.Midi.Map = MidiRouter.ImportMappings(File.ReadAllText("/root/MIDI-APCmini.ini"));
-            Check(ApcFeedback.Compute(le, false).Count >= 64 + 16, "LEDs auch für importierte MIDI-Belegung-Belegung");
+            if (ini != null) // eigene MIDI-Belegung, nur wenn die Datei vorhanden ist
+            {
+                le.Settings.Midi.Map = MidiRouter.ImportMappings(ini);
+                Check(ApcFeedback.Compute(le, false).Count >= 64 + 16, "LEDs auch für importierte MIDI-Belegung");
+            }
         }
 
         // ── Stream gegen einen Test-Icecast ──
