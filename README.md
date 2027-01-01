@@ -1,8 +1,20 @@
 # Radiofrog
 
+**[Download der aktuellen Version](https://github.com/thedavidde/radiofrog-open/releases/latest)**
+
 Sendesoftware für Webradio: zwei Player mit Automation, Cartwall, bis zu vier Mikrofone plus Gäste-Leitung,
 Talkover, Stream an Icecast/Shoutcast und laut.fm, Aufnahme, Steuerung mit dem AKAI APC mini.
 Bedienbar mit Maus, Tastatur und Screenreader.
+
+## Bildschirmfotos
+
+Aufgenommen unter Linux mit Beispieltiteln; unter Windows sieht Radiofrog sehr ähnlich aus.
+
+![Hauptfenster mit zwei Playern, Playlist, Cartwall und Mischpult](guide/img/overview.jpg)
+
+| Sendungs-Studio | Musikdatenbank |
+|---|---|
+| ![Sendungs-Studio mit Zeitleiste und Übergängen](guide/img/studio-hell.jpg) | ![Musikdatenbank mit Suche, Filtern und Titelliste](guide/img/musikdb-hell.jpg) |
 
 ## Aufbau
 
