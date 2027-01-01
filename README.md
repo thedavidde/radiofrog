@@ -8,6 +8,9 @@ Playout software for web radio: two players with automation, cartwall, up to fou
 talkover, streaming to Icecast/Shoutcast and laut.fm, recording, and control with the AKAI APC mini.
 Works with mouse, keyboard and screen readers.
 
+**Accessibility:** During the internal test phase, blind people actively tested the software, and it was
+consistently optimised for accessible use.
+
 The app is available in **English and German**. You can switch under
 *Sprache / Language* in the settings.
 

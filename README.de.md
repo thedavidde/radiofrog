@@ -8,6 +8,9 @@ Sendesoftware für Webradio: zwei Player mit Automation, Cartwall, bis zu vier M
 Talkover, Stream an Icecast/Shoutcast und laut.fm, Aufnahme, Steuerung mit dem AKAI APC mini.
 Bedienbar mit Maus, Tastatur und Screenreader.
 
+**Barrierefreiheit:** Blinde Menschen haben die Software in der internen Testphase aktiv getestet, und sie
+wurde durchgehend auf die barrierefreie Nutzung optimiert.
+
 Das Programm gibt es auf **Deutsch und Englisch**. Umschalten kannst du in den Einstellungen unter
 *Sprache / Language*.
 
