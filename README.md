@@ -1,6 +1,6 @@
 # Radiofrog
 
-**[Download der aktuellen Version](https://github.com/thedavidde/radiofrog-open/releases/latest)**
+**[Download der aktuellen Version](https://github.com/thedavidde/radiofrog/releases/latest)**
 
 Sendesoftware für Webradio: zwei Player mit Automation, Cartwall, bis zu vier Mikrofone plus Gäste-Leitung,
 Talkover, Stream an Icecast/Shoutcast und laut.fm, Aufnahme, Steuerung mit dem AKAI APC mini.
