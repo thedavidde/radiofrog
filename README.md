@@ -20,3 +20,7 @@ Siehe auch `BARRIEREFREIHEIT.md`. Lizenzen mitgelieferter Bestandteile liegen in
 ## Lizenz
 
 GPL-3.0, siehe `LICENSE`.
+
+## Anleitung
+
+Die Anleitung als PDF liegt bei jeder Release. Quelle: `guide/guide.html`, bauen mit `node guide/build.mjs`.

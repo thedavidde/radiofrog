@@ -1,6 +1,6 @@
 ; Radiofrog – Installer (NSIS, wird auf Linux mit makensis gebaut)
 ; Installiert für den angemeldeten Benutzer nach %LOCALAPPDATA%\Programs\Radiofrog – ohne Administratorrechte,
-. Startmenü, optional Desktop, Eintrag unter „Installierte Apps“.
+; Startmenü, optional Desktop, Eintrag unter „Installierte Apps“.
 ; Aufruf: makensis -DVERSION=1.0.3 -DSRC=<Ordner mit Radiofrog.exe/-ARM64.exe/app.ico> -DOUT=<Setup.exe> radiofrog.nsi
 
 Unicode true

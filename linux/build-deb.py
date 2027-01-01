@@ -36,7 +36,7 @@ Architecture: amd64
 Maintainer: Radiofrog
 Depends: libc6 (>= 2.31), libgcc-s1, libstdc++6, zlib1g, libssl3 | libssl3t64, python3 (>= 3.9), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, at-spi2-core, ffmpeg, pulseaudio-utils, python3-mido, python3-rtmidi
 Recommends: pipewire-pulse | pulseaudio, orca, speech-dispatcher, xdg-utils
-
+Homepage: https://github.com/thedavidde/radiofrog-open
 Installed-Size: {sum(f.stat().st_size for f in stage.rglob('*') if f.is_file())//1024}
 Description: Radiofrog - Radio playout and Frogmix production
  Native GTK desktop with the same functions as the Windows version: two players,

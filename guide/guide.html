@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Radiofrog – Anleitung: Live auf laut.fm</title>
+<style>
+  /* Druck-Anleitung A4. Papierweiß mit Signalrot aus dem Radiofrog-Icon; Roboto (Text), Roboto Condensed (Überschriften/Labels), DejaVu Sans Mono (Tasten/Werte). */
+  :root {
+    --ink: #16181d; --ink2: #4a505c; --ink3: #7a8190; --paper: #ffffff; --soft: #f4f5f8; --line: #e1e4ea;
+    --signal: #d9343a; --signal-soft: #fdeceb; --slate: #1b1f2a; --go: #18843f; --warn: #a35a00; --warn-soft: #fff4e0;
+    --body: "Roboto", "DejaVu Sans", sans-serif; --head: "Roboto Condensed", "Roboto", sans-serif; --mono: "DejaVu Sans Mono", monospace;
+  }
+  @page { size: A4; margin: 18mm 17mm 20mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 10.2pt/1.55 var(--body); color: var(--ink); background: var(--paper); }
+  h1, h2, h3 { font-family: var(--head); line-height: 1.15; text-wrap: balance; }
+  h2 { font-size: 21pt; font-weight: 700; margin: 0 0 4mm; letter-spacing: -.01em; break-after: avoid; }
+  h2 .no { color: var(--signal); margin-right: 3mm; }
+  h3 { font-size: 12.5pt; font-weight: 700; margin: 6mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 2.6mm; max-width: 165mm; }
+  .lead { font-size: 11.2pt; color: var(--ink2); margin-bottom: 5mm; }
+  section.chapter { break-before: auto; margin-top: 9mm; }
+  section.chapter.pb { break-before: page; margin-top: 0; }
+  p, li { orphans: 3; widows: 3; }
+  ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+  li { margin: 1mm 0; }
+  b { font-weight: 700; }
+  kbd { font: 8.6pt var(--mono); padding: .3mm 1.4mm; border: .3mm solid #c9ced8; border-bottom-width: .7mm; border-radius: 1.2mm; background: var(--soft); white-space: nowrap; }
+  code { font: 8.8pt var(--mono); background: var(--soft); padding: .3mm 1.2mm; border-radius: 1mm; }
+  .path { font-family: var(--head); font-weight: 700; }
+  figure { margin: 4mm 0 5mm; break-inside: avoid; }
+  figure img { display: block; width: auto; max-width: 100%; max-height: 98mm; margin: 0 auto; border-radius: 2mm; border: .3mm solid #d6dae2; }
+  figure.half img { width: 72%; }
+  figure.mid img { width: 80%; }
+  figure.small img { width: 66%; }
+  figcaption { font-size: 8.8pt; color: var(--ink3); margin-top: 1.6mm; }
+  .box { border-radius: 2mm; padding: 3.2mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; }
+  .box.tip { background: var(--soft); border-left: 1.2mm solid var(--go); }
+  .box.warn { background: var(--warn-soft); border-left: 1.2mm solid var(--warn); }
+  .box.danger { background: var(--signal-soft); border-left: 1.2mm solid var(--signal); }
+  .box b.t { display: block; font-family: var(--head); font-size: 10.5pt; margin-bottom: .8mm; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.4pt; break-inside: auto; }
+  th, td { text-align: left; padding: 1.8mm 2.4mm; border-bottom: .3mm solid var(--line); vertical-align: top; }
+  thead th { font-family: var(--head); font-size: 8.6pt; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); border-bottom: .5mm solid var(--ink); }
+  tr { break-inside: avoid; }
+  td.k { white-space: nowrap; width: 34mm; }
+  .steps { list-style: none; padding: 0; counter-reset: s; margin: 3mm 0 4mm; }
+  .steps > li { counter-increment: s; position: relative; padding: 0 0 0 11mm; margin: 0 0 3.2mm; break-inside: avoid; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: -.4mm; width: 7mm; height: 7mm; border-radius: 50%; background: var(--slate); color: #fff; font: 700 9pt/7mm var(--head); text-align: center; }
+  .check { list-style: none; padding: 0; columns: 2; column-gap: 8mm; }
+  .check li { break-inside: avoid; padding-left: 6.5mm; position: relative; }
+  .check li::before { content: ""; position: absolute; left: 0; top: 1.2mm; width: 3.4mm; height: 3.4mm; border: .4mm solid var(--ink2); border-radius: .8mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
+
+  /* Titelseite: Hintergrund samt Logo ist ein flaches Bild (img/cover-bg.jpg, erzeugt von cover-bg.mjs), der Text liegt darüber */
+  .cover { height: 297mm; background: #0a0f12 url(img/cover-bg.jpg) center / 100% 100% no-repeat; color: #eef0f4; position: relative; overflow: hidden; break-after: page; }
+  .cover .onair { position: absolute; left: 16mm; top: 78mm; font: 700 9pt var(--mono); letter-spacing: .2em; background: #d42a2d; color: #fff; padding: 1.2mm 3mm; border-radius: 1.2mm; }
+  .cover h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+  .cover .sub { position: absolute; left: 16mm; top: 186mm; font: 400 18pt/1.3 var(--head); color: #c3c8d2; margin: 0; max-width: 150mm; }
+  .cover .meta { position: absolute; left: 16mm; bottom: 18mm; font: 9pt var(--mono); color: #8b93a1; }
+
+  /* Übersicht mit Nummern */
+  .annot { position: relative; }
+  .annot .n { position: absolute; width: 7.5mm; height: 7.5mm; margin: -3.75mm 0 0 -3.75mm; border-radius: 50%; background: var(--signal); color: #fff; font: 700 10pt/7.5mm var(--head); text-align: center; border: .6mm solid #fff; box-shadow: 0 .6mm 2mm rgba(0, 0, 0, .4); }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 8mm; margin: 2mm 0 0; padding: 0; list-style: none; }
+  .legend li { padding-left: 8.5mm; position: relative; margin: 0; }
+  .legend li span { position: absolute; left: 0; top: .2mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--signal); color: #fff; font: 700 8.5pt/6mm var(--head); text-align: center; }
+  .toc { list-style: none; padding: 0; margin: 4mm 0 0; }
+  .toc li { display: flex; gap: 4mm; padding: 2.2mm 0; border-bottom: .3mm solid var(--line); font-size: 11pt; margin: 0; }
+  .toc li b { color: var(--signal); font-family: var(--head); width: 7mm; }
+  .toc li em { margin-left: auto; font-style: normal; color: var(--ink3); font-size: 9.5pt; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ Titelseite ═══════════ -->
+<div class="cover">
+  <div class="onair">ON AIR</div>
+  <h1>Radiofrog – Frosch mit Kopfhörern und Schriftzug</h1>
+  <p class="sub">Live auf laut.fm senden – von der Installation bis zur fertigen Sendung</p>
+  <div class="meta">Anleitung zu Radiofrog {{VERSION}} · Stand {{DATE}}</div>
+</div>
+
+<!-- ═══════════ Inhalt ═══════════ -->
+<section>
+  <h2>Inhalt</h2>
+  <p class="lead">Diese Anleitung führt dich einmal komplett durch: Radiofrog installieren, Mikrofone und laut.fm einrichten, eine Sendung vorbereiten und live gehen. Am Ende stehen alle Tastenkürzel und Lösungen für typische Probleme.</p>
+  <ol class="toc">
+    <li><b>1</b>Was du brauchst</li>
+    <li><b>2</b>Installieren und erster Start</li>
+    <li><b>3</b>Die Oberfläche im Überblick</li>
+    <li><b>4</b>Audio einrichten: Ausgänge und Mikrofone</li>
+    <li><b>5</b>laut.fm verbinden</li>
+    <li><b>6</b>Musik, Lautheit und Cartwall</li>
+    <li><b>7</b>AKAI APC mini (optional)</li>
+    <li><b>8</b>Die Sendung vorbereiten</li>
+    <li><b>9</b>Live gehen – Schritt für Schritt</li>
+    <li><b>10</b>Während der Sendung</li>
+    <li><b>11</b>Die Sendung beenden</li>
+    <li><b>12</b>Tastenkürzel</li>
+    <li><b>13</b>Wenn etwas nicht klappt</li>
+  </ol>
+  <div class="box tip"><b class="t">Kurz gesagt</b>
+    <p>Radiofrog ersetzt Sendesoftware <i>und</i> Mischpult: Es spielt die Musik, mischt deine Mikrofone dazu und schickt alles selbst an laut.fm. Ein zusätzliches Programm wie butt oder ein Hardware-Mischpult brauchst du nicht.</p>
+  </div>
+</section>
+
+<!-- ═══════════ 1 ═══════════ -->
+<section class="chapter pb">
+  <h2><span class="no">1</span>Was du brauchst</h2>
+  <table>
+    <thead><tr><th>Was</th><th>Hinweis</th></tr></thead>
+    <tbody>
+      <tr><td><b>Windows 10 oder 11</b></td><td>64 Bit. Intel/AMD oder ARM (z. B. Snapdragon-Notebooks, dann Windows 11).</td></tr>
+      <tr><td><b>Mikrofon pro Person</b></td><td>USB-Mikrofon, Headset oder ein Audio-Interface (z. B. Focusrite). Jede Person spricht in ihr eigenes Mikrofon – Radiofrog mischt sie.</td></tr>
+      <tr><td><b>Kopfhörer</b></td><td>Damit kein Ton aus den Lautsprechern zurück ins Mikrofon gelangt (Rückkopplung, Hall).</td></tr>
+      <tr><td><b>laut.fm-Station</b></td><td>Mit freigeschalteter Live-Sendung. Die Zugangsdaten (Server, Port, Benutzer, Passwort) findest du in der laut.fm-Verwaltung deiner Station im Bereich für Live-Sendungen.</td></tr>
+      <tr><td><b>Internet</b></td><td>Stabil, am besten per Kabel. Für 192 kbit/s reichen 0,5 Mbit/s Upload – mit Reserve also mindestens 2 Mbit/s.</td></tr>
+      <tr><td><b>AKAI APC mini</b> <span style="color:var(--ink3)">(optional)</span></td><td>Zum Starten von Jingles, Schalten der Mikrofone und als Fader – wird automatisch erkannt.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════ 2 ═══════════ -->
+<section class="chapter">
+  <h2><span class="no">2</span>Installieren und erster Start</h2>
+  <ol class="steps">
+    <li>Lade auf GitHub unter <b>github.com/thedavidde/radiofrog-open → Releases</b> die Datei <code>Radiofrog-Setup.exe</code> herunter.</li>
+    <li>Edge warnt eventuell „wird nicht häufig heruntergeladen“: in der Download-Liste <b>⋯ → Behalten</b>, dann <b>„Mehr anzeigen“ → „Trotzdem behalten“</b>.</li>
+    <li>Starte die Datei. Bei <b>„Der Computer wurde durch Windows geschützt“</b> auf <b>Weitere Informationen → Trotzdem ausführen</b> klicken.</li>
+    <li>Den Installer durchklicken. Administratorrechte sind nicht nötig. Radiofrog landet im Startmenü und unter <span class="path">Einstellungen → Apps → Installierte Apps</span> (dort auch deinstallierbar).</li>
+    <li>Beim ersten Start erscheint eine <b>kurze Einführung</b>, die die Bereiche zeigt. Am Ende kannst du direkt Musikordner, Mikrofone und Stream einrichten – oder später mit dieser Anleitung weitermachen.</li>
+  </ol>
+  <figure class="half"><img src="img/tour.jpg" alt="Einführung beim ersten Start"><figcaption>Die Einführung beim ersten Start. Später jederzeit über Hilfe → Einführung.</figcaption></figure>
+  <h3>Weitere Installationsarten</h3>
+  <ul>
+    <li><b>Ohne Installation:</b> <code>Radiofrog.exe</code> (Intel/AMD) oder <code>Radiofrog-ARM64.exe</code> herunterladen und starten.</li>
+    <li><b>Linux (64 Bit):</b> das Paket <code>Radiofrog-Linux-amd64.deb</code> herunterladen und mit <code>sudo apt install ./Radiofrog-Linux-amd64.deb</code> installieren.</li>
+  </ul>
+  </section>
+
+<!-- ═══════════ 3 ═══════════ -->
+<section class="chapter">
+  <h2><span class="no">3</span>Die Oberfläche im Überblick</h2>
+  <figure class="annot" id="annot"><img src="img/overview.jpg" alt="Radiofrog-Hauptfenster">{{MARKERS}}</figure>
+  <ul class="legend">
+    <li><span>1</span><b>Kopfleiste:</b> ON AIR, Automation/Assist, Weiter, Talkover, Stream, Aufnahme, Uhr, Menüleiste (Datei, Live, Ansicht, Hilfe)</li>
+    <li><span>2</span><b>Player A und B</b> mit Restzeit, Wellenform, Knöpfen und eigenem Fader</li>
+    <li><span>3</span><b>Playlist</b> mit geplanten Startzeiten</li>
+    <li><span>4</span><b>Cartwall:</b> 64 Tasten für Jingles, Effekte und Betten</li>
+    <li><span>5</span><b>Bibliothek, Ordner, Protokoll</b> und <b>Encoder-Status</b></li>
+    <li><span>6</span><b>Mischpult:</b> Fader und Pegel für Player, Carts, Mikrofone, Vorhören und Summe</li>
+  </ul>
+  <h3>Player</h3>
+  <figure class="mid"><img src="img/players.jpg" alt="Player A und B"></figure>
+  <p>Groß steht die <b>Restzeit</b> bis zum Titelende, darunter die verstrichene Zeit, die Länge und – solange es läuft – das <b>Intro</b> zum Ansprechen sowie „Nächster in …“. Die Wellenform zeigt die Cue-Punkte. Knöpfe: <b>▶ Start</b>, <b>■ Stopp</b>, <b>◢ Ausblenden</b> (weich ausblenden), <b>❚❚ Pause</b>, <b>PFL</b> (Vorhören, nicht auf Sendung) und <b>⏏</b> (auswerfen). Rechts sitzt der <b>Fader</b> mit Pegelanzeige. „Als Nächstes“ markiert den Player, der beim nächsten „Weiter“ startet.</p>
+</section>
+
+<!-- ═══════════ 4 ═══════════ -->
+<section class="chapter">
+  <h2><span class="no">4</span>Audio einrichten: Ausgänge und Mikrofone</h2>
+  <p class="lead">Alles Folgende findest du unter <span class="path">Datei → Systemsteuerung</span> (oder <kbd>Strg</kbd>+<kbd>,</kbd>). Änderungen gelten erst nach <b>„OK“</b> (speichern und schließen) oder <b>„Übernehmen“</b> (speichern, Fenster bleibt offen).</p>
+  <h3>Audio-Ausgänge</h3>
+  <figure><img src="img/set-audio.jpg" alt="Systemsteuerung – Audio-Ausgänge"></figure>
+  <ul>
+    <li><b>Sendeausgang:</b> worauf du die Sendung hörst – meist deine Kopfhörer bzw. dein Audio-Interface. Der Stream an laut.fm hängt nicht davon ab; selbst wenn das Gerät ausfällt, läuft er weiter.</li>
+    <li><b>Vorhören (PFL):</b> ein <i>zweites</i> Gerät zum Vorhören, z. B. ein zweiter Kopfhörerausgang. Ohne eigenes Gerät gibt es kein Vorhören.</li>
+    <li><b>Zweiter Abhörausgang:</b> nur für ein <i>anderes</i> Gerät, z. B. Kopfhörer eines Gastes. Sonst auf <b>„Aus“</b> lassen.</li>
+  </ul>
+  <div class="box danger"><b class="t">Wichtig: nicht zweimal dasselbe Gerät</b>
+    <p>Ist der zweite Abhörausgang dasselbe Gerät wie der Sendeausgang (auch über „Windows-Standardgerät“), käme die Sendung doppelt und versetzt heraus – es hallt und übersteuert. Radiofrog verhindert das ab Version 1.0.4 und zeigt eine rote Warnung.</p>
+  </div>
+  <h3>Mikrofone &amp; Gäste</h3>
+  <figure><img src="img/set-inputs.jpg" alt="Systemsteuerung – Mikrofone und Gäste"></figure>
+  <ol class="steps">
+    <li>Für jede Person einen Kanal <b>„benutzen“</b> anhaken, einen <b>Namen</b> geben (z. B. „Moderation“, „Gast“) und bei <b>Gerät</b> ihr Mikrofon wählen.</li>
+    <li><b>Vorverstärkung</b> so einstellen, dass die Pegelanzeige im Mischpult beim normalen Sprechen etwa bis in den gelben Bereich geht.</li>
+    <li><b>„Talkover“</b> angehakt lassen: Solange das Mikrofon an ist, wird die Musik automatisch leiser.</li>
+  </ol>
+  <div class="box tip"><b class="t">Gäste aus der Ferne</b>
+    <p>Discord, Teams oder Zoom auf ein eigenes Wiedergabegerät stellen (z. B. ein virtuelles Audiokabel) und dieses beim Kanal <b>Aux</b> als <b>„Wiedergabe mitschneiden“</b> eintragen. Damit die Gäste die Sendung hören, das Sendesignal über den zweiten Abhörausgang als Mikrofon an das Konferenzprogramm geben.</p>
+    <p><b>Musik nur auf Tastendruck:</b> Soll der Gast die Musik nicht dauernd hören, schalte unter Einstellungen → Audio <b>„Zweiter Abhörausgang: Musik nur auf Tastendruck“</b> ein. Der zweite Ausgang überträgt dann nur deine Mikrofone, nie die Gäste-Leitung Aux (der Gast hört sich also nicht selbst). Die Musik und die Carts kommen dazu, solange du <b>„Musik für den Gast an/aus“</b> (Befehl <code>GUESTMUSIC ON/OFF</code>) eingeschaltet hast. Lege den Befehl unter Einstellungen → Tasten auf eine Taste oder rufe ihn im Menü Sendung auf; Radiofrog sagt „Gast hört jetzt die Musik“ bzw. „Gast hört keine Musik mehr“. Die Musik blendet weich ein und aus.</p>
+  </div>
+</section>
+
+<!-- ═══════════ 5 ═══════════ -->
+<section class="chapter">
+  <h2><span class="no">5</span>laut.fm verbinden</h2>
+  <p class="lead">Radiofrog sendet direkt an laut.fm. Sobald die Verbindung steht, läuft auf deiner Station deine Live-Sendung; trennst du, geht dein normales laut.fm-Programm weiter.</p>
+  <h3>Zugangsdaten holen</h3>
+  <p>Melde dich bei laut.fm an, öffne die Verwaltung deiner Station und suche den Bereich für <b>Live-Sendungen</b>. Dort stehen <b>Server</b>, <b>Port</b>, <b>Benutzer</b> und <b>Passwort</b>. Der <b>Mountpoint</b> ist der Name deiner Station.</p>
+  <h3>In Radiofrog eintragen</h3>
+  <ol class="steps">
+    <li><span class="path">Datei → Systemsteuerung → Stream (Encoder) → „+ Stream hinzufügen“</span>.</li>
+    <li><b>Name:</b> z. B. „laut.fm“. <b>Server:</b> „Icecast 2 (auch laut.fm)“.</li>
+    <li><b>Server-Adresse</b> und <b>Port</b> aus der laut.fm-Verwaltung übernehmen.</li>
+    <li><b>Mountpoint:</b> <code>/</code> plus dein Stationsname, z. B. <code>/meinsender</code> – <b>nicht</b> <code>/live</code>. Bei einer laut.fm-Server-Adresse trägt Radiofrog ihn selbst ein. <b>Benutzer</b> und <b>Passwort</b> wie bei laut.fm angegeben.</li>
+    <li><b>Format MP3</b>, <b>Bitrate 192 kbit/s</b> (bei Aussetzern 128 kbit/s). <b>Sendername</b> eintragen.</li>
+    <li><b>„Bei Abbruch automatisch neu verbinden“</b> angehakt lassen und <b>OK</b>.</li>
+  </ol>
+  <div class="box tip"><b class="t">Wackelige Leitung?</b><p>Unter „Bei Abbruch automatisch neu verbinden“ gibt es den <b>Live-Puffer</b> (15 bis 90 Sekunden, 0 = Standard): Er überbrückt Aussetzer, dafür hören die Hörer dich etwas später. Mit <b>„Laufenden AutoDJ-Titel nicht abschneiden“</b> gehst du erst nach dem Ende des laufenden AutoDJ-Titels auf Sendung. Ohne Einstellung ändert sich nichts.</p></div>
+  <h3>Titelanzeige</h3>
+  <p>Radiofrog schickt beim Start jedes Titels „Interpret – Titel“ an laut.fm. <b>Jingles und Werbung</b> werden standardmäßig <b>nicht</b> angezeigt; stattdessen bleibt der letzte Titel stehen, oder es erscheint der Sendername bzw. ein eigener Text. Carts senden nie einen Titel.</p>
+  <div class="box warn"><b class="t">Passwort</b><p>Das Passwort wird verschlüsselt gespeichert und funktioniert nur mit deinem Windows-Konto. Auf einem anderen Rechner musst du es neu eintragen.</p></div>
+</section>
+
+<!-- ═══════════ 6 ═══════════ -->
+<section class="chapter">
+  <h2><span class="no">6</span>Musik, Lautheit und Cartwall</h2>
+  <h3>Bibliothek</h3>
+  <div class="grid2">
+    <div>
+      <p><span class="path">Datei → Systemsteuerung → Bibliothek → „Ordner hinzufügen …“</span> und deine Musik-, Jingle- und Werbeordner wählen. Radiofrog liest die Titel ein; Jingles, Werbung und Nachrichten erkennt es am Ordnernamen (z. B. „Jingles“, „Werbung“).</p>
+      <p>Im Reiter <b>Bibliothek</b> suchst du nach Interpret oder Titel. Doppelklick hängt einen Titel an die Playlist an, Ziehen legt ihn an eine bestimmte Stelle oder auf eine Cart-Taste.</p>
+      <p><b>Papierkorb:</b> Titel, die du aus der Playlist entfernst (<kbd>Entf</kbd>, Rechtsklick oder Ziehen auf den Reiter „Papierkorb“), landen rechts neben „Protokoll“ im Reiter <b>Papierkorb</b>. Von dort ziehst du sie zurück in Playlist, Player oder auf eine Cart-Taste; <kbd>Eingabe</kbd> hängt den Titel wieder an die Playlist, <kbd>Entf</kbd> löscht ihn endgültig, „Papierkorb leeren“ räumt alles auf. Die Playlist und der Papierkorb bleiben nach einem Neustart oder Update erhalten. Beides stellst du unter <span class="path">Einstellungen → Playlist und Automation → Playlist und Papierkorb</span> ein („Immer mit leerer Playlist starten“, „Papierkorb verwenden“, „Papierkorb beim Beenden leeren“).</p>
+    </div>
+    <figure style="margin-top:0"><img src="img/library.jpg" alt="Bibliothek"></figure>
+  </div>
+  <h3>Lautheit und Sendepegel</h3>
+  <figure><img src="img/set-lautheit.jpg" alt="Lautheitsausgleich"></figure>
+  <p>Musik ist sehr unterschiedlich laut gemastert. Radiofrog misst jeden Titel nach dem Rundfunk-Standard <b>EBU R128</b> und bringt alle auf dieselbe Lautheit (Vorgabe <b>−18 LUFS</b>, unter <span class="path">Systemsteuerung → Playlist &amp; Automation</span>). So springt die Lautstärke nicht zwischen den Titeln. Zusätzlich regelt die <b>Sendepegel-Automatik</b> die ganze Sendung (Musik und Stimmen) weich auf <b>−14 LUFS</b>, und die <b>Mikrofon-Automatik</b> hebt leise Stimmen an (beides unter Audio-Ausgänge bzw. Mikrofone &amp; Gäste).</p>
+  <h3>Cartwall</h3>
+  <p><b>Ohne Maus:</b> Alt+C springt zur Cartwall. Pfeiltasten wählen eine Cart, Eingabe oder Leertaste startet/stoppt sie. Escape blendet alle Carts aus (Standardbelegung). Für direkten Zugriff aus anderen Bereichen der Hauptoberfläche unter Systemsteuerung → Tastatur zum Beispiel Strg+1 mit <code>CARTWALL 1 START/STOP</code>, Strg+2 mit <code>CARTWALL 2 START/STOP</code> verbinden. Die Nummer bezieht sich auf die aktuelle Cart-Seite. Das sind selbst einzurichtende Belegungen; bestehende Tasten werden nicht geändert. Diese Tasten sind innerhalb von Radiofrog aktiv, nicht systemweit in anderen Programmen.</p>
+  <p><b>Direkte Cart-Kürzel:</b> Unter <span class="path">Datei → Systemsteuerung → Tastatur → Cartwall direkt per Tastatur</span> ein Cart von 1 bis 64 oder eine Seitenaktion wählen und eine eigene Taste hinzufügen. Die Vorlagen ergänzen Alt+F1 bis F12 für Carts 1–12, Alt+Umschalt+F1 bis F12 für Carts 13–24 sowie Alt+Bild auf/ab zum Seitenwechsel. Bereits belegte Kürzel werden übersprungen und gemeldet. Mit OK speichern. Die Playlist behält beim Auslösen den Fokus. Dieselben Kürzel gelten nach dem angesagten Seitenwechsel für die neue Seite; laufende Carts der alten Seite werden durch den Wechsel nicht gestoppt.</p>
+  <p><b>Mikrofon und Talkover:</b> Mikrofon an schaltet die Stimme auf Sendung. Talkover senkt die Musik um den eingestellten Wert ab, öffnet aber kein Mikrofon. Standardmäßig aktiviert ein offenes Mikrofon mit aktivierter Absenkung bereits die automatische Musikabsenkung. Manuelles Talkover hält die Absenkung unabhängig davon eingeschaltet. Standardtasten: F9 für Mikrofon 1, F6 für manuelles Talkover. Weiter/Leertaste startet den nächsten Playlist-Titel und bestätigt Titel und Interpret. Alt+1/Alt+2 liest jederzeit den aktuellen Playerstatus, ohne einen Titel zu starten.</p>
+  <p><b>Musik im Kopfhörer leiser:</b> Unter Einstellungen → Talkover → „Musik im Kopfhörer leiser stellen“ werden Player und Carts nur in deinem Kopfhörer oder Lautsprecher leiser, zum Beispiel damit du deinen Screenreader besser hörst. Stream, Aufnahme, der zweite Abhörausgang, deine Mikrofone und die Gäste-Leitung bleiben unverändert. Die Absenkung stellst du in Dezibel ein (Standard −12), die Funktion ist anfangs aus. Die Tasten dafür legst du unter Einstellungen → Tastatur mit einem Knopf an (siehe Tastenkürzel).</p>
+  <p><b>Wer senkt gerade die Musik ab?</b> Das Mischpult nennt es unter den Reglern („Talkover aktiv: Musik −12 dB, abgesenkt durch …“), und jeder Kanal zeigt „senkt Musik ab“, wenn er das darf. Bei Gäste-Leitungen (Discord, Teams, Zoom) ist diese Absenkung ab Version 1.7.13 von Anfang an aus; wird sie von einer Gäste-Leitung ausgelöst, sagt Radiofrog es einmal an. Ein- und ausschalten unter Einstellungen → Eingänge → „Talkover: Musik absenken, wenn dieser Kanal an ist“.</p>
+  <p><b>Rauschfilter:</b> Unter Einstellungen → Eingänge gibt es je Kanal die Stufen Aus, Leicht, Mittel und Stark. Der Filter nimmt gleichbleibendes Rauschen heraus (Lüfter, Brummen, Leitungsrauschen) und dämpft Atmen und Tastaturklappern in den Sprechpausen. Was zugleich mit der Stimme klingt, bleibt hörbar. Für Discord ist „Mittel“ ein guter Anfang.</p>
+  <p><b>Mikrofon vergessen?</b> Ist ein Mikrofon (Kanal 1 bis 4) länger als eingestellt an, während Musik läuft (Standard 60 Sekunden), erscheint eine Warnung, die der Screenreader sofort vorliest. Sie wiederholt sich jede Minute, bis das Mikrofon aus ist. Einstellbar unter Einstellungen → Talkover → „Mikrofon vergessen?“, 0 schaltet sie ab.</p>
+  <figure><img src="img/cartwall.jpg" alt="Cartwall"></figure>
+  <ul>
+    <li><b>Belegen:</b> leere Taste anklicken und Datei wählen, oder eine Datei aus Bibliothek/Explorer auf die Taste ziehen.</li>
+    <li><b>Abspielen:</b> Klick startet, zweiter Klick stoppt. Läuft ein Cart, leuchtet die Taste rot; in den letzten Sekunden blinkt sie.</li>
+    <li><b>Rechtsklick → Bearbeiten:</b> Beschriftung, Farbe, Schleife (für Musikbetten), Lautstärke, Ausblendzeit.</li>
+    <li><b>Lautstärke je Taste:</b> der senkrechte Regler rechts in jeder Taste (oben = 0 dB). Ziehen, Mausrad oder <kbd>+</kbd>/<kbd>−</kbd>; Doppelklick = 0 dB. „Regler“ blendet sie aus und ein.</li>
+    <li><b>Seiten:</b> oben umschalten (Doppelklick benennt um). <b>Verschieben:</b> mit gedrückter <kbd>Umschalt</kbd>-Taste ziehen.</li>
+    <li><b>Cartwall speichern/laden:</b> über Datei – praktisch für verschiedene Sendungen.</li>
+  </ul>
+</section>
+
+<section class="page"><h2>VST3-Effekte für die Sendesumme</h2>
+<p>Unter <span class="path">Datei → VST3-Plugins</span> oder mit <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>F12</kbd> bis zu vier Stereo-Effekte hinzufügen. Aus der Liste installierter Pakete wählen oder eine VST3-Datei beziehungsweise einen VST3-Paketordner öffnen. Plugin und Radiofrog müssen dieselbe Architektur haben. Instrumente, VST2, 32-Bit-Plugins und externe Sidechain-Zuspielung werden zunächst nicht unterstützt.</p>
+<p>Geladene Plugins bleiben zunächst im Bypass. Mit <b>Gewähltes Plugin aktivieren</b> auf die Sendesumme schalten. Nach oben/unten ändert die Reihenfolge. Stream, Aufnahme und der vollständige Abhör-Ausgang werden vor dem letzten Limiter bearbeitet. Vorhören und lokale Abhöre ohne eigene Mikrofone bleiben trocken; Frogmix-Exporte verwenden ihren eigenen Mischer.</p>
+<p><b>Ohne Maus:</b> Tab erreicht alle Felder und Knöpfe, Pfeiltasten wählen Plugin und Parameter. Alt+A schaltet Aktivieren/Bypass um. Alt+P erreicht die Parameterwahl, Alt+W den aktuellen Wert und Alt+N den neuen Wert. Den Wert in Plugin-Einheiten eintippen und Übernehmen wählen; Standardwert stellt den gemeldeten Standard her. Während eines Bedienvorgangs läuft das Signal kurz ohne diesen Effekt weiter. Der optionale Originaleditor ergänzt die native Ansicht. Mit Werte aktualisieren dessen Änderungen einlesen. Die Zugänglichkeit der Originaloberfläche hängt vom Plugin ab, die veröffentlichten Parameter bleiben nativ erreichbar.</p>
+<p><b>Speichern:</b> Einstellungen speichern oder Strg+S sichert Plugin-Zustände und Reihenfolge. Nach einem Neustart bewusst Laden / neu laden und Aktivieren wählen. Plugins starten nicht automatisch. Bei Ausfall, Zeitüberschreitung oder ungültigen Audiodaten schaltet das betreffende Plugin auf Bypass; eine zugängliche Meldung nennt den Fehler. Vor einem längeren Sendebetrieb mit den eigenen Plugins und der tatsächlichen Audiohardware prüfen.</p></section>
+
+<section><h3>Moderation direkt in die Playlist aufnehmen</h3><p>In der Playlist-Kopfzeile oder unter Aktionen <b>Moderation aufnehmen</b> wählen. <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>F9</kbd> startet und beendet die Aufnahme ebenfalls. Das erste verbundene Mikrofon wird aufgezeichnet; sein Sendeschalter bleibt unverändert. Währenddessen zeigt die Hauptansicht die Dauer und „Moderation beenden“. Start und Ende werden angesagt, die laufende Zeit wird nicht ständig vorgelesen.</p><p>Nach dem Beenden wird die WAV-Datei als Moderation hinter dem laufenden beziehungsweise bereits geladenen Titel eingefügt. Ohne solchen Titel steht sie vor dem nächsten offenen Titel. Ohne verbundenes Mikrofon erscheint eine Warnung. Diese Funktion arbeitet unabhängig vom Sendungs-Studio und von der Aufnahme der gesamten Sendung. Eine bereits laufende Studioaufnahme am selben Eingang bleibt geschützt. Der Befehl <code>VOICETRACK RECORD</code> lässt sich auch auf eine eigene Taste oder MIDI legen.</p></section>
+<!-- ═══════════ 7 ═══════════ -->
+<section class="chapter">
+  <h2><span class="no">7</span>AKAI APC mini (optional)</h2>
+  <p class="lead">Einfach per USB anstecken – Radiofrog erkennt den APC mini (mk1 und mk2) und lässt die Tasten passend leuchten.</p>
+  <table>
+    <thead><tr><th>Bedienelement</th><th>Funktion</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Grid 8 × 8</td><td>Cart 1–64 der aktuellen Seite. Grün: belegt · rot: läuft · blinkt: endet gleich</td></tr>
+      <tr><td class="k">Tasten unten 1–8</td><td>Player A · Player B · Vorhören A · Vorhören B · Weiter · Automation · Talkover · Carts stopp</td></tr>
+      <tr><td class="k">Tasten rechts 1–8</td><td>Mikro 1–4 · Aux/Gäste · Carts ausblenden · nächste Cart-Seite · Carts vorhören</td></tr>
+      <tr><td class="k">Fader 1–9</td><td>Player A · Player B · Lautstärke von Cart 1 bis Cart 7 (umstellbar auf Carts gesamt, Mikros, Aux, Summe)</td></tr>
+    </tbody>
+  </table>
+  <figure><img src="img/set-midi.jpg" alt="Fernsteuerung"><figcaption>Systemsteuerung → Fernsteuerung (MIDI): jede Taste, jeder Regler und Drehknopf eines beliebigen Controllers lässt sich mit MIDI-Learn belegen: am Gerät bedienen, dann die Aktion aus der Liste wählen; vorhandene MIDI-Belegungen können importiert werden.</figcaption></figure>
+  <h3>Eigener Controller: MIDI-Learn</h3>
+  <p>Jedes MIDI-Gerät lässt sich belegen, zum Beispiel ein Korg nanoKONTROL2. Tastencodes oder Befehle musst du dafür nicht kennen.</p>
+  <ol class="steps">
+    <li>Öffne <span class="path">Einstellungen → Fernsteuerung (MIDI)</span> und wähle <b>„Taste oder Regler per MIDI-Learn belegen“</b>.</li>
+    <li>Bediene am Controller eine Taste, einen Regler oder einen Drehknopf. Radiofrog erkennt ihn und sagt ihn als Text an.</li>
+    <li>Wähle die Aktion aus der durchsuchbaren Liste, etwa „Mikrofon 1 an / aus“ oder „Cart 5 starten / stoppen“ (Pfeiltasten oder Suchfeld, <kbd>Eingabe</kbd> speichert).</li>
+    <li>Mit <b>„Speichern und nächste lernen“</b> belegst du mehrere Bedienelemente hintereinander. Ist ein Bedienelement schon belegt, sagt Radiofrog, womit; die alte Zuordnung wird erst beim Speichern ersetzt.</li>
+  </ol>
+  <p>In der Belegungsliste steht die Aktion in Klartext; den Befehlstext findest du unter „Befehl (erweitert)“. MIDI-Learn ist neu und noch nicht mit jedem Controller erprobt. Importierte Belegungen und der AKAI APC mini funktionieren wie bisher.</p>
+</section>
+
+<!-- ═══════════ 8 ═══════════ -->
+<section class="chapter">
+  <h2><span class="no">8</span>Die Sendung vorbereiten</h2>
+  <ol class="steps">
+    <li><b>Sendung automatisch füllen:</b> Menü <b>„Aktionen → Sendung füllen …“</b> über der Playlist (oder <kbd>Strg</kbd>+<kbd>L</kbd>). Länge der Sendung (z. B. 1:00) oder Endzeit eingeben, dazu Anzahl und Dauer der Moderationen. Radiofrog zieht Moderationen und schon geplante Titel ab und füllt den Rest mit so vielen zufälligen Songs, wie hineinpassen – nur Musik, bei der Interpret und Titel in den Metadaten stehen, ohne Doppelte, gleiche Interpreten nicht hintereinander. Auf Wunsch hält die Automation an den Moderationsstellen an. Nur eine Musikrichtung vorbereiten? Im Reiter <b>Ordner</b> den gewünschten Ordner (z. B. „80er“) wählen, Kontextmenü öffnen (Rechtsklick oder Menü-Taste) und <b>„Sendung füllen aus diesem Ordner …“</b> wählen – derselbe Dialog, aber nur mit Titeln aus diesem Ordner und seinen Unterordnern. Der Ordner muss zur Bibliothek gehören. Unter <b>„Auswahl einschränken“</b> gibt es den Schalter <b>Nur Titel aus diesem Jahr</b> (nach dem Jahr aus den Tags). Daneben steht, wie viele Titel deiner Bibliothek dazu passen. Das lässt sich mit Ordner und Mischung kombinieren. Ohne Ordner geht es auch als Mischung: Im Dialog unter <b>„Mischung“</b> <b>Jahrzehnt</b> oder <b>Genre</b> wählen. Radiofrog sortiert die Bibliothek automatisch aus den Tags (Jahr, Genre) in Gruppen wie 70er, 80er, 90er. Für jede Gruppe gibt es einen <b>Schieberegler</b> (Pfeil links/rechts in Fünferschritten, Bild auf/ab in Zwanzigerschritten, Pos1 = 0); daneben steht, wie viel Prozent und Minuten der Sendung daraus kommen. Die Regler sind Verhältnisse: Radiofrog rechnet sie auf 100 % um. Titel ohne Jahr oder Genre stehen in „Ohne Jahr“ bzw. „Ohne Genre“.</li>
+    <li><b>Playlist von Hand füllen:</b> Titel aus der Bibliothek in die Playlist ziehen. Die Startzeiten links rechnet Radiofrog mit. Oben siehst du, wie viele Titel offen sind und wann die Playlist endet.</li>
+    <li><b>Reihenfolge:</b> Einträge mit der Maus verschieben (oder <kbd>Strg</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd>). <b>Rechtsklick</b> öffnet alle Aktionen.</li>
+    <li><b>Cue-Punkte prüfen</b> (optional): Rechtsklick → <b>„Cue-Punkte &amp; Titel bearbeiten“</b>. Radiofrog setzt sie automatisch – Stille fällt weg, der nächste Titel startet, wenn der alte ausklingt.</li>
+    <li><b>Playlist neu planen und leeren:</b> Im Menü Aktionen „Alle Titel wieder einplanen“ wählen, um noch vorhandene gespielte, übersprungene und fehlerhafte Titel zurückzusetzen. Der direkt sichtbare Button „Playlist leeren“ leert die gesamte Playlist sofort mit einem Klick und stoppt laufende Playlist-Titel sowie die Automation. <kbd>Umschalt</kbd>+<kbd>L</kbd> bietet dieselbe Funktion mit vorheriger Bestätigung. Jeder Programmstart beginnt mit leerer Playlist; gespeicherte M3U-Dateien über Öffnen laden.</li>
+    <li><b>Intro-Ende nach Gehör:</b> Mit F2 den Titel-Editor öffnen. Außerhalb von Textfeldern startet <kbd>P</kbd> am Cue-In auf dem Vorhörgerät. Beim Gesangseinsatz <kbd>I</kbd> drücken; Radiofrog bestätigt die Zeit. Im Textfeld funktioniert <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>I</kbd>. Speichern übernimmt den Punkt, Abbrechen verwirft ihn. Alle Aktionen haben mit Tab erreichbare, beschriftete Knöpfe. Ein eigenes Vorhörgerät muss eingerichtet sein.</li>
+    <li><b>Intro-Ende setzen:</b> Rechtsklick → „Cue-Punkte &amp; Titel bearbeiten“ → „Intro-Ende“ dort, wo der Gesang beginnt. Während das Intro läuft, zeigt Radiofrog dann einen großen Countdown über der Playlist. Radiofrog merkt sich den Punkt für diese Datei.</li>
+    <li><b>Stopp-Marken setzen:</b> Rechtsklick → <b>„Automation danach anhalten“</b> – z. B. vor einer Moderation oder einem Interview.</li>
+    <li><b>Cartwall</b> mit den Jingles und Betten für die Sendung belegen.</li>
+    <li><b>Mitschnitt</b> einstellen (optional): <span class="path">Systemsteuerung → Aufnahme</span> – Ordner, MP3 und Bitrate.</li>
+  </ol>
+  <div class="grid2">
+    <figure><img src="img/context.jpg" alt="Kontextmenü der Playlist"><figcaption>Rechtsklick auf einen Playlist-Eintrag.</figcaption></figure>
+    <figure><img src="img/cue.jpg" alt="Cue-Editor"><figcaption>Cue-Editor: Punkt wählen, in die Wellenform klicken – oder Zeit eintippen.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ═══════════ 9 ═══════════ -->
+<section class="chapter">
+  <h2><span class="no">9</span>Live gehen – Schritt für Schritt</h2>
+  <h3>Checkliste vor der Sendung</h3>
+  <ul class="check">
+    <li>Kopfhörer auf, Lautsprecher aus</li>
+    <li>Mikrofone im Mischpult: Pegel sichtbar, wenn du sprichst (auch bei „AUS“)</li>
+    <li>Playlist und Cartwall vorbereitet</li>
+    <li>Andere Programme mit Ton geschlossen</li>
+    <li>Internet stabil (am besten Kabel)</li>
+    <li>Optional: APC mini angesteckt (MIDI-Punkt oben grün)</li>
+  </ul>
+  <h3>Auf Sendung</h3>
+  <figure><img src="img/top.jpg" alt="Kopfleiste"></figure>
+  <ol class="steps">
+    <li><b>Stream verbinden:</b> oben auf den Stream-Knopf (z. B. „laut.fm“) klicken. Nach wenigen Sekunden wird der Punkt <b>grün</b> und zeigt die Bitrate – jetzt bist du auf laut.fm live.</li>
+    <li><b>Prüfen:</b> Reiter <b>„Encoder“</b> rechts unten öffnen. Dort siehst du Status, Pegel, die tatsächliche Datenrate und den gesendeten Titel. Hörst du auf deiner laut.fm-Seite mit, ist dein Stream um einige Sekunden verzögert – das ist normal.</li>
+    <li><b>Aufnahme</b> (optional): <b>REC</b> klicken – die Sendung wird mitgeschnitten.</li>
+    <li><b>Erster Titel:</b> Im <b>Assist</b>-Betrieb startest du selbst (<b>▶ Start</b>, <kbd>F1</kbd>/<kbd>F2</kbd> oder <b>Weiter</b> = <kbd>Leertaste</kbd>). Mit <b>Automation</b> (<kbd>F5</kbd>) laufen die Titel von selbst nacheinander.</li>
+    <li><b>Moderieren:</b> Mikrofon mit <b>AN</b> im Mischpult einschalten (<kbd>F9</kbd>–<kbd>F12</kbd> oder Taste rechts am APC). <b>ON AIR</b> leuchtet rot, die Musik geht automatisch runter (Talkover). Nach der Moderation wieder <b>AUS</b>.</li>
+  </ol>
+</section>
+
+<!-- ═══════════ 10 ═══════════ -->
+<section class="chapter">
+  <h2><span class="no">10</span>Während der Sendung</h2>
+  <figure><img src="img/mixer.jpg" alt="Mischpult"></figure>
+  <table>
+    <thead><tr><th>Du willst …</th><th>So geht’s</th></tr></thead>
+    <tbody>
+      <tr><td>den nächsten Titel sofort starten</td><td><b>Weiter</b> oder <kbd>Leertaste</kbd> – der laufende Titel blendet aus</td></tr>
+      <tr><td>einen Titel weich ausblenden</td><td><b>◢ Ausblenden</b> im Player oder <kbd>F7</kbd> / <kbd>F8</kbd> (Dauer unter Playlist &amp; Automation)</td></tr>
+      <tr><td>über ein Intro sprechen</td><td>„Intro“ im Player zeigt, wie lange noch Musik ohne Gesang läuft</td></tr>
+      <tr><td>die Musik manuell absenken</td><td><b>Talkover</b> oben oder <kbd>F6</kbd></td></tr>
+      <tr><td>einen Jingle spielen</td><td>Cart-Taste klicken oder Grid-Taste am APC mini</td></tr>
+      <tr><td>alle Carts beenden</td><td><b>Alle aus</b> über der Cartwall oder <kbd>Esc</kbd></td></tr>
+      <tr><td>etwas vorhören</td><td><b>PFL</b> im Player (<kbd>F3</kbd>/<kbd>F4</kbd>) – nur auf dem Vorhör-Gerät, nicht auf Sendung</td></tr>
+      <tr><td>Lautstärken anpassen</td><td>Fader im Player oder im Mischpult, Mausrad, Pfeiltasten; Doppelklick = Standard</td></tr>
+      <tr><td>die Automation anhalten</td><td><b>Assist</b> oben oder <kbd>F5</kbd></td></tr>
+    </tbody>
+  </table>
+  <h3>Werbung (Pflicht bei laut.fm-Live-Sendungen)</h3>
+  <p>laut.fm verlangt bei Live-Sendungen <b>einen Werbe-Trigger pro halber Stunde</b>, mit mindestens <b>15 Minuten Abstand</b>. Danach spielt laut.fm jedem Hörer bis zu drei Werbungen ein. Oben in Radiofrog zeigt der Knopf <b>„Werbung“</b> den Stand:</p>
+  <ul>
+    <li><b>„Werbung · bis 10:30“</b> – möglich, noch nicht fällig.</li>
+    <li><b>„Werbung fällig · 8:12“</b> (gelb) – in dieser halben Stunde noch offen. Mit der Automatik merkt Radiofrog die Werbung bei laut.fm <b>für den nächsten Titelwechsel</b> vor – sie kommt dann genau zwischen zwei Titeln.</li>
+    <li><b>„Werbung jetzt!“</b> (rot, blinkt) – nur noch wenige Minuten. Klicken löst sofort aus; in der letzten Minute macht es die Automatik selbst.</li>
+    <li><b>„Werbung erledigt · 10:24“</b> – erledigt. Die nächste ist frühestens 15 Minuten später erlaubt.</li>
+  </ul>
+  <p><b>Trigger im Titel:</b> Heißt ein Jingle z. B. <code>AD_BREAK Superradio Jingle</code> (auch <code>AD_BREAK_BEFORE</code>, <code>AD_BREAK_AFTER</code> oder <code>START_AD_BREAK</code> in Titel oder Interpret), ist er selbst der Werbe-Trigger: Radiofrog schickt ihn immer als Titel an laut.fm und zählt die halbe Stunde als erledigt. Bei <code>AD_BREAK_AFTER</code> kommt die Werbung nach dem Jingle, sonst davor. Die Hörer sehen nur „Superradio Jingle“.</p>
+  <p>Einstellungen unter <span class="path">Systemsteuerung → laut.fm: Werbung &amp; Nachrichten</span>. Status vorlesen: <kbd>Alt</kbd>+<kbd>W</kbd>. Für MIDI/Tastatur gibt es den Befehl <code>ADBREAK</code>.</p>
+  <h3>Nachrichten von laut.fm</h3>
+  <p>Der Knopf <b>„Nachrichten“</b> oben lädt die aktuelle Ausgabe von laut.fm (Nachrichten + Wetter, nur Nachrichten oder nur Wetter) und plant sie <b>als Nächstes</b> ein – oder spielt sie <b>sofort</b>. Einmalig unter <span class="path">Systemsteuerung → laut.fm</span> Station und API-Schlüssel eintragen (die ganze Adresse von laut.fm einfügen genügt).</p>
+  <div class="box tip"><b class="t">Wenn die Verbindung abreißt</b>
+    <p>Radiofrog verbindet automatisch neu (nach 3, 6, 12 … Sekunden). Der Stream-Knopf zeigt den Countdown, der Encoder-Status den Grund. Die Musik läuft währenddessen weiter.</p>
+  </div>
+</section>
+
+<!-- ═══════════ 11 ═══════════ -->
+<section class="chapter">
+  <h2><span class="no">11</span>Die Sendung beenden</h2>
+  <ol class="steps">
+    <li>Letzte Moderation, dann Mikrofone <b>AUS</b> – ON AIR erlischt.</li>
+    <li>Laufenden Titel ausspielen lassen oder mit <b>◢ Ausblenden</b> beenden. Automation auf <b>Assist</b>.</li>
+    <li>Stream-Knopf oben anklicken und <b>innerhalb von 3 Sekunden noch einmal</b> klicken (Schutz vor versehentlichem Trennen). laut.fm übernimmt wieder dein normales Programm.</li>
+    <li><b>REC</b> klicken, um die Aufnahme zu beenden. Die Datei liegt in <span class="path">Musik\Radiofrog Aufnahmen</span> (Datei → Aufnahmen-Ordner öffnen).</li>
+    <li>Was gelaufen ist, steht im <b>Sendeprotokoll</b> (Reiter „Protokoll“, als CSV in <span class="path">Dokumente\Radiofrog\Sendeprotokoll</span>).</li>
+  </ol>
+  <div class="box tip"><b class="t">Beim Schließen</b><p>Läuft noch Musik, ein Stream oder eine Aufnahme, fragt Radiofrog vor dem Beenden nach. Playlist, Cartwall und Einstellungen werden automatisch gespeichert.</p></div>
+</section>
+
+<!-- ═══════════ 12 ═══════════ -->
+<section class="chapter">
+  <h2><span class="no">12</span>Tastenkürzel</h2>
+  <div class="grid2">
+    <table>
+      <thead><tr><th>Taste</th><th>Sendung</th></tr></thead>
+      <tbody>
+        <tr><td class="k"><kbd>F1</kbd> / <kbd>F2</kbd></td><td>Player A / B starten oder stoppen</td></tr>
+        <tr><td class="k"><kbd>F3</kbd> / <kbd>F4</kbd></td><td>Player A / B vorhören</td></tr>
+        <tr><td class="k"><kbd>F5</kbd></td><td>Automation an/aus</td></tr>
+        <tr><td class="k"><kbd>F6</kbd></td><td>Talkover an/aus</td></tr>
+        <tr><td class="k"><kbd>F7</kbd> / <kbd>F8</kbd></td><td>Player A / B ausblenden</td></tr>
+        <tr><td class="k"><kbd>F9</kbd>–<kbd>F12</kbd></td><td>Mikrofon 1–4 an/aus</td></tr>
+        <tr><td class="k"><kbd>Leertaste</kbd></td><td>Weiter (nächster Titel)</td></tr>
+        <tr><td class="k"><kbd>Esc</kbd></td><td>Alle Carts ausblenden</td></tr>
+        <tr><td class="k"><kbd>Strg</kbd>+<kbd>O</kbd> / <kbd>S</kbd></td><td>Playlist öffnen / speichern</td></tr>
+        <tr><td class="k"><kbd>Strg</kbd>+<kbd>,</kbd></td><td>Systemsteuerung</td></tr>
+        <tr><td class="k"><kbd>Entf</kbd></td><td>Markierte Playlist-Einträge entfernen</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th>Taste</th><th>Vorlesen &amp; Springen</th></tr></thead>
+      <tbody>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>1</kbd> / <kbd>2</kbd></td><td>Zustand Player A / B</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>R</kbd></td><td>Restzeit</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>N</kbd></td><td>Nächster Titel</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>E</kbd></td><td>Ende der Playlist</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>M</kbd></td><td>Welche Mikros an sind</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>S</kbd></td><td>Stream &amp; Aufnahme</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>V</kbd></td><td>Pegel</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>P</kbd>/<kbd>C</kbd>/<kbd>B</kbd>/<kbd>X</kbd></td><td>Zur Playlist, Cartwall, Bibliothek, zum Mischpult</td></tr>
+        <tr><td class="k"><kbd>Strg</kbd>+<kbd>F6</kbd></td><td>Nächster Bereich (auch <kbd>F6</kbd>, wenn unter Tastatur so eingestellt)</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd>+<kbd>W</kbd> / <kbd>U</kbd></td><td>Werbung / Uhrzeit</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd> oder <kbd>F10</kbd></td><td>Menüleiste</td></tr>
+        <tr><td class="k"><kbd>Strg</kbd>+<kbd>Plus</kbd>/<kbd>Minus</kbd></td><td>Oberfläche größer/kleiner</td></tr>
+        <tr><td class="k"><kbd>Strg</kbd>+<kbd>F1</kbd></td><td>Alle Tasten anzeigen</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Alle Sendungstasten lassen sich unter <span class="path">Systemsteuerung → Tastatur</span> ändern. <b>Leertaste auf einem Knopf</b> löst den Knopf aus (Windows-Standard); in Listen und sonst gilt sie als „Weiter“.</p>
+  <h3>Eigene Cart- und Aufnahme-Tasten</h3><p>Unter Systemsteuerung → Tastatur sind auch Alt+F1, Strg+F1 und Win+F1 belegbar. „Erfassen“ übernimmt die gedrückte Kombination. Carts verwenden zum Beispiel <code>CARTWALL 1 START/STOP</code>. Für Aufnahme auf R die Taste R mit <code>RECORD ON/OFF</code> oder <code>RECORD START/STOP</code> belegen. Gedrückthalten löst nicht mehrfach aus, in Textfeldern bleibt R ein Buchstabe. Eigene Tasten gehen internen Kürzeln vor; die Hilfe bleibt im Hilfe-Menü erreichbar. Von Windows reservierte Kombinationen werden mit einer Meldung abgewiesen.</p>
+  <h3>Musik im Kopfhörer leiser</h3><p>Unter Einstellungen → Tastatur ergänzt der Knopf „Strg+Alt+Bild auf/ab und Strg+Alt+M für Musik im Kopfhörer leiser ergänzen“ diese Tasten: <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd> schaltet die Funktion ein und aus, <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>Bild ab</kbd> macht die Musik im Kopfhörer um 3 dB leiser, <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>Bild auf</kbd> wieder lauter. Radiofrog sagt den Wert an. Hinter den Tasten stehen die Aktionen <code>MONITORMUSIC ON/OFF</code>, <code>MONITORMUSIC DOWN</code> und <code>MONITORMUSIC UP</code>; das sind keine Tasten, sondern die Namen der Aktionen, die du auch für MIDI-Tasten wählen kannst.</p>
+  <h3>Mit Screenreader und Braille</h3><p>Unter Darstellung und Barrierefreiheit → Statusausgabe zwischen „Sprache und NVDA-Braille“, „Nur Sprache“ und „Nur NVDA-Braille“ wählen. Ereignismeldungen eingeschaltet lassen, damit auch Restzeitwarnungen auf der Braillezeile erscheinen. „Braillezeile testen“ übergibt eine Testmeldung an NVDA. Dafür muss NVDA mit eingerichteter Braillezeile laufen. Im Braille-Modus spricht Radiofrog Ereignismeldungen nicht zusätzlich; die normale Fokusansage wird in NVDA selbst eingestellt. Ein Praxistest mit echter Hardware steht aus.</p>
+  <h3>Mit Screenreader</h3>
+  <p>Ab Version 2.0 ist Radiofrog eine echte Windows-Oberfläche: Jeder Knopf, jede Liste und jeder Fader ist für NVDA, JAWS und die Windows-Sprachausgabe beschriftet. Fader nennen ihren Wert in dB („minus 6 dB“), Playlist-Einträge Titel, Interpret, Länge und Zustand. Radiofrog sagt Titelstart, Mikrofone, Stream, Werbung und Restzeiten selbst an – bei NVDA direkt über NVDA, bei JAWS über JAWS, sonst über Windows (einstellbar unter <span class="path">Systemsteuerung → Darstellung und Barrierefreiheit</span>, dort auch „Ansage testen“). <kbd>F6</kbd> bzw. <kbd>Strg</kbd>+<kbd>F6</kbd> springt zwischen Playlist, Player, Cartwall, Bibliothek, Mischpult und Kopfleiste; die Cartwall bedienst du mit den Pfeiltasten im 8×8-Raster.</p>
+</section>
+
+<!-- ═══════════ 13 ═══════════ -->
+<section class="chapter">
+  <h2><span class="no">13</span>Wenn etwas nicht klappt</h2>
+  <table>
+    <thead><tr><th>Problem</th><th>Lösung</th></tr></thead>
+    <tbody>
+      <tr><td><b>Es hallt oder übersteuert</b></td><td>Systemsteuerung → Audio-Ausgänge: <b>Zweiter Abhörausgang</b> auf „Aus“ (darf nicht dasselbe Gerät wie der Sendeausgang sein). Lautsprecher aus, Kopfhörer nutzen.</td></tr>
+      <tr><td><b>Ich höre meine Stimme verzögert (Echo)</b></td><td>Das Mischen im Computer braucht etwa 0,1 s. Ab Version 1.0.15 gibt Radiofrog deine eigenen Mikrofone nicht mehr auf den Kopfhörer (Stream und Aufnahme enthalten sie natürlich). Dich selbst hörst du verzögerungsfrei über „Direct Monitor“ am Audio-Interface oder den Kopfhörerausgang des USB-Mikrofons. Einstellung: Systemsteuerung → Mikrofone &amp; Gäste → „Eigene Stimme im Kopfhörer“. Außerdem in Windows prüfen: Mikrofon-Eigenschaften → „Abhören“ → „Dieses Gerät als Wiedergabequelle verwenden“ aus.</td></tr>
+      <tr><td><b>Musik ist zu laut</b></td><td>Lautheitsausgleich an (Playlist &amp; Automation → Lautheit). Neu hinzugefügte Titel werden erst gemessen – kurz warten. Ziel-Lautheit z. B. auf −20 stellen.</td></tr>
+      <tr><td><b>Stream: „Benutzer/Passwort falsch“</b> (401/403)</td><td>Zugangsdaten in der laut.fm-Verwaltung prüfen, Live-Sendung freigeschaltet? Mountpoint = <code>/stationsname</code>.</td></tr>
+      <tr><td><b>Stream: „Mountpoint ist schon belegt“</b> (409)</td><td>Ein anderes Programm oder ein zweiter Rechner sendet gerade auf deine Station. Dort beenden.</td></tr>
+      <tr><td><b>Stream: „500 Internal Server Error“</b></td><td>Falscher Mountpoint. Bei laut.fm muss er <code>/stationsname</code> heißen (z. B. <code>/hitradiod1</code>), nicht <code>/live</code>. Radiofrog trägt ihn bei laut.fm-Adressen selbst ein.</td></tr>
+      <tr><td><b>Stream: „zu viele Verbindungsversuche“</b> (429)</td><td>laut.fm sperrt kurz nach vielen Fehlversuchen. Ein paar Minuten warten, Radiofrog versucht es alle 2 Minuten von selbst.</td></tr>
+      <tr><td><b>Stream lässt sich nicht beenden</b></td><td>Stream-Knopf oben anklicken und die Rückfrage mit „Ja“ bestätigen (Schutz vor versehentlichem Trennen).</td></tr>
+      <tr><td><b>Stream: „Server-Adresse nicht gefunden“</b></td><td>Schreibweise der Server-Adresse prüfen (ohne <code>http://</code>), Internetverbindung prüfen.</td></tr>
+      <tr><td><b>Mikro bleibt still</b></td><td>Systemsteuerung → Mikrofone: Kanal „benutzen“, richtiges Gerät gewählt? Windows-Datenschutz: <span class="path">Einstellungen → Datenschutz → Mikrofon</span> für Desktop-Apps erlauben. Im Mischpult unter dem Kanal steht der Gerätestatus.</td></tr>
+      <tr><td><b>Titelanzeige falsch/fehlt</b></td><td>Stream → „Titel an den Server senden“ an; Jingles/Werbung sind absichtlich ausgenommen. Art eines Titels im Cue-Editor ändern.</td></tr>
+      <tr><td><b>APC mini leuchtet nicht</b></td><td>Andere Programme mit MIDI schließen, Gerät neu anstecken. Systemsteuerung → Fernsteuerung: „LED-Rückmeldung senden“ an.</td></tr>
+      <tr><td><b>Datei lässt sich nicht abspielen</b></td><td>Radiofrog spielt MP3, AAC/M4A, WAV, FLAC und WMA. Bei Windows-N-Editionen das „Media Feature Pack“ installieren.</td></tr>
+      <tr><td><b>Oberfläche startet nicht</b></td><td>Radiofrog beenden und neu starten. Hilft das nicht, bitte die Datei <span class="path">%LOCALAPPDATA%\Radiolist\fehler.log</span> schicken.</td></tr>
+    </tbody>
+  </table>
+  <h3>Neue Funktionen ab 2.1</h3>
+  <h2>Sendungs-Studio: die Sendung bauen und als MP3 erzeugen</h2>
+  <figure><img src="img/studio-hell.jpg" alt="Sendungs-Studio mit Sendungsfolge aus Musik und Moderation, Übergängen und Knöpfen zum Aufnehmen und Erzeugen"><figcaption>Das Sendungs-Studio unter Linux; unter Windows sieht es gleich aus und arbeitet gleich.</figcaption></figure>
+  <p>Das Sendungs-Studio ersetzt Frogmix und zeigt jeden Baustein in einem eigenen Streifen. Öffnen mit Strg+Umschalt+F2 oder Playlist-Aktionen → Sendungs-Studio. Markierte Playlist-Titel werden gleich übernommen.</p>
+  <p><b>Die Zeitleiste:</b> Jeder Titel, Jingle und jede Moderation hat einen eigenen Streifen mit Wellenform. Oben steht der Titel, links grün „Cue In“, rechts rot „Cue Out“ und das „F“ der Blende, unten die Zeiten, ganz unten die Zeitachse. <b>Ziehen</b> verschiebt einen Baustein; er rastet an den Rändern der anderen Bausteine ein (gelbe Linie). An den <b>Rändern</b> ziehen kürzt (Cue In/Out; der Ton bleibt dabei an seiner Stelle). Die <b>blauen Griffe</b> oben blenden ein und aus. Wo sich zwei Bausteine überlappen, blenden sie automatisch ineinander; eine Moderation über Musik senkt die Musik ab.</p>
+  <p><b>Vorhören:</b> Ein Klick in die Zeitleiste setzt den Cursor, „Ab Cursor“ (Leertaste) hört 30 Sekunden über das Vorhörgerät, „Von Anfang“ ab Sekunde 0, Strg+Punkt stoppt. Zoom mit + und −, Strg+Mausrad oder „Ganze Sendung zeigen“. Rückgängig und Wiederholen mit Strg+Z/Y.</p>
+  <p><b>Ohne Maus:</b> Auf der Zeitleiste verschieben Pfeil links/rechts den Baustein um 0,1 Sekunden (mit Umschalt 1 Sekunde), Pfeil hoch/runter wählt den nächsten Streifen, Entf entfernt. Unter der Zeitleiste gibt es die Liste „Sendungsfolge“ (Alt+Pfeil ordnet um) und Felder für Start, Cue In, Cue Out, Einblenden, Ausblenden und „Überlappung mit dem Baustein davor“ sowie den voreingestellten Übergang. „Automatisch anordnen“ setzt alles wieder hintereinander.</p>
+  <p><b>Sendung erzeugen:</b> „Sendung als MP3 erzeugen“ wählen, Ort und Qualität festlegen. Die Sendung wird in wenigen Sekunden gemischt, ohne dass sie abgespielt wird.</p>
+  <p><b>Moderation aufnehmen:</b> Strg+R (oder „Moderation aufnehmen“) startet die Aufnahme über dein verbundenes Mikrofon, dieselbe Taste beendet sie. Die Aufnahme liegt als Datei im Ordner „Radiofrog Moderationen“ und steht sofort als Moderation in der Sendung. Mit „Über das Intro der Musik davor sprechen“ legt Radiofrog die Stimme über den Anfang des vorherigen Musiktitels; die Musik wird währenddessen automatisch leiser.</p>
+  <p><b>Außerdem:</b> Alle Titel können auf gleiche Lautstärke gebracht werden, Rückgängig/Wiederholen (Strg+Z/Y), Sendung speichern und öffnen, „Musikfolge …“ schreibt eine nummerierte Textliste mit Startzeiten. Das Studio sagt jeden Schritt an: Position, Art, Titel, Länge und Übergang.</p>
+  <h2>APC mini: Cart-Farben am Gerät vergeben</h2>
+  <p>Shift + Taste rechts 8 am APC mini (oder Live → APC-Farbmodus an/aus) schaltet den Farbmodus ein. Die rechten Tasten 1–8 wählen den Pinsel (Rot, Orange, Gelb, Grün, Türkis, Blau, Lila, Pink). Ein Druck auf ein Cart-Pad färbt es. Untere Taste 1 zeigt die ganze Palette auf dem Grid, 2 entfernt die Farbe, 3 und 4 blättern die Cart-Seiten, 5 sagt den Pinsel an, 8 beendet den Modus. Radiofrog sagt Pinsel und Cart jedes Mal an. Unter Einstellungen → Fernsteuerung (MIDI) gibt es außerdem Farbschemata und den LED-Test.</p>
+  <h2>Gäste per Discord, Teams oder Zoom</h2>
+  <p>Der Eingang „Aux / Gäste“ ist im Mischpult mit einem Headset-Symbol markiert, die eigenen Mikrofone mit einem Mikrofon-Symbol. Linux: Einstellungen → Audio-Eingänge → „Discord-Kabel einrichten“ legt das Ausgabegerät „Radiofrog-Discord“ an; in Discord wählst du es als Ausgabe. Windows: „Gast-Eingang für Discord einrichten“ schaltet Aux / Gäste auf die Windows-Wiedergabe; Radiofrog selbst sollte dann auf einem anderen Ausgang spielen.</p>
+  <h2>Hörerstatistik: Icecast und laut.fm</h2>
+  <figure><img src="img/hoerer-hell.jpg" alt="Fenster Hörerstatistik mit großer Hörerzahl, Spitze, Mountpoints und Verlauf der Änderungen"></figure>
+  <p>Unter <b>Einstellungen → Hörerstatistik</b> wählst du die Quelle. <b>Eigener Icecast-Server:</b> Adresse, Port (meist 8000), Admin-Benutzer, Admin-Kennwort und Mountpoint (zum Beispiel /live) eintragen; bei verschlüsseltem Server „https“ ankreuzen. Radiofrog fragt die Admin-Schnittstelle des Servers ab. <b>laut.fm:</b> nur den Stationsnamen eintragen (leer = der Name aus den laut.fm-Einstellungen), ein Kennwort ist nicht nötig.</p>
+  <p>Das Fenster öffnest du mit <b>Live → Hörerstatistik</b>. Es zeigt die aktuelle Hörerzahl groß und als Text, die Spitze, alle Mountpoints mit ihren Hörern und den Verlauf der letzten Änderungen. „Jetzt abfragen“ aktualisiert sofort, „Hörerzahl vorlesen“ sagt die Zahl an.</p>
+  <p><b>Taste:</b> Strg+Umschalt+H liest die aktuelle Hörerzahl vor. <b>Überwachung:</b> Live → Hörer-Überwachung an/aus. Radiofrog prüft dann alle 30 Sekunden (einstellbar von 10 bis 600 Sekunden) und sagt „2 neue Hörer, jetzt 17“ oder „1 Hörer gegangen, jetzt 16“. Ist der Server nicht erreichbar oder das Kennwort falsch, sagt Radiofrog das einmal an und meldet, wenn er wieder da ist.</p>
+  <h2>Notizen für die Live-Sendung</h2>
+  <figure><img src="img/notizen-hell.jpg" alt="Hauptansicht mit geöffnetem Reiter Notizen rechts unten und einem Ablaufplan"></figure>
+  <p>Neben Bibliothek, Ordner, Protokoll und Encoder gibt es den Reiter <b>Notizen</b>: ein freies Textfeld für Ablauf, Namen und Hinweise. Der Text wird beim Tippen gespeichert und beim nächsten Start wiederhergestellt. <b>Strg+Umschalt+N</b> springt in das Feld. Unter <b>Ansicht → Notizen anzeigen</b> blendest du den Reiter aus oder wieder ein; der Text bleibt dabei erhalten.</p>
+  <h2>Soundpaket für mehrere Sender</h2>
+  <p>Du betreibst mehrere Sender aus einer gemeinsamen Playlist, jeder soll aber an bestimmten Stellen sein eigenes Element hören, zum Beispiel den eigenen Jingle? Dafür gibt es das <b>Soundpaket</b>: ein einziger Eintrag in der Playlist, hinter dem für jeden Sender eine eigene Datei liegt. Jeder eingerichtete Stream (Einstellungen → Encoder) ist ein Sender.</p>
+  <p><b>Anlegen:</b> Playlist → Aktionen → <b>Soundpaket anlegen …</b> (oder Rechtsklick in die leere Playlist). Radiofrog fragt nacheinander für jeden Sender nach der Datei, zum Beispiel erst den Jingle von Sender A, dann den von Sender B. Danach liegt ein Eintrag „Soundpaket“ in der Playlist.</p>
+  <p><b>Beim Abspielen</b> hört jeder Sender nur seine eigene Datei. Sind alle Dateien gleich lang (Unterschied bis 0,03 Sekunden), läuft danach das gemeinsame Programm bei allen gleichzeitig weiter. Mikrofone, Carts und Talkover wirken dabei auf alle Sender gleich.</p>
+  <p><b>Unterschiedlich lange Dateien</b> sind erlaubt: Das Programm geht weiter, sobald die kürzeste Datei zu Ende ist. Ein Sender mit längerer Datei spielt sie ganz zu Ende; sein Programm wird währenddessen gepuffert und danach zeitversetzt abgespielt. Beispiel: Auf Sender A dauert das Element 30 Sekunden, auf Sender B 50 Minuten. Dann läuft B danach knapp 50 Minuten hinter A, ohne dass etwas verloren geht. Radiofrog sagt an, wenn ein Sender zeitversetzt läuft. Über Playlist → Aktionen → <b>Zeitversetzte Sender aufholen lassen</b> springen alle Sender wieder zum laufenden Programm. Der Puffer liegt in einer temporären Datei auf der Festplatte, bis zu zwei Stunden. Während des Pakets hört ein Sender mit abweichender Länge nur seine Datei. Mithören und Aufnahme laufen mit der kürzesten Datei.</p>
+  <h2>Stream klonen</h2>
+  <p>Unter <b>Einstellungen → Encoder/Streams</b> hat jeder eingerichtete Stream den Knopf <b>Diesen Stream klonen</b>. Die Kopie übernimmt alle Einstellungen und heißt „… (Kopie)“. Passe danach Name, Mountpoint und bei Bedarf Kennwort an. Das ist der schnellste Weg, einen weiteren Sender für ein Soundpaket einzurichten.</p>
+  <h2>Titel-Aktionen und Cue-Datei bei vorproduzierten Sendungen</h2>
+  <p><b>Stream trennen und Aufnahme beenden bei einem bestimmten Titel:</b> Öffne in der Playlist das Kontextmenü eines Titels (Umschalt+F10) und wähle <b>Beim Start dieses Titels den Stream trennen</b> und/oder <b>Beim Start dieses Titels die Aufnahme beenden</b>. Sobald dieser Titel startet, trennt Radiofrog alle verbundenen Streams und beendet die laufende Aufnahme. Das sagt es an, zum Beispiel „Stream getrennt, weil … gestartet ist“. In der Zeile steht dazu „STREAM AUS“ beziehungsweise „AUFNAHME AUS“, und der Screenreader nennt die Aktion mit. Mit demselben Menüpunkt schaltest du die Aktion wieder aus. Damit lässt sich eine Sendung mit einem Schlusstitel sauber beenden, ohne dass jemand am Rechner sitzt.</p>
+  <p><b>Cue-Datei bei der Aufnahme:</b> Unter <b>Einstellungen → Aufnahme → Cue-Datei mit den Titelzeiten anlegen</b> schreibt der Recorder neben jede Aufnahme eine gleichnamige <code>.cue</code>-Datei mit Interpret, Titel und der genauen Startzeit jedes Titels.</p>
+  <p><b>Vorproduzierte Sendung mit Titelanzeige:</b> Legst du die aufgenommene Sendung später in die Playlist und die gleichnamige <code>.cue</code>-Datei liegt daneben, liest Radiofrog sie beim Start des Titels automatisch ein. Während die lange Datei läuft, schickt Radiofrog zu jeder Marke Interpret und Titel an die Titelanzeige der Streams (Icecast und Shoutcast), als würden die Titel einzeln laufen. Hörer sehen also „Interpret – Titel“ statt des Dateinamens. Auch das Sendeprotokoll bekommt die Titel, und bei eingeschalteten Ereignismeldungen sagt Radiofrog „Jetzt läuft: …“ an. Es funktionieren auch Cue-Dateien aus anderen Programmen im Standardformat (<code>TRACK</code>, <code>TITLE</code>, <code>PERFORMER</code>, <code>INDEX 01</code>).</p>
+  <h2>Mischpult: Sendepegel und Status</h2>
+  <p>Rechts im Mischpult steht der <b>Sendepegel</b> (aktuelle Lautheit der Summe in LUFS und der Angleich in dB) und eine <b>Statuszeile</b> mit Stream und Aufnahme. <kbd>Alt</kbd>+<kbd>L</kbd> liest beides vor. Jede Anzeige rechts (Sendepegel, Status, Talkover-Hinweis, Knopf „Mischpult ausblenden“) lässt sich unter <b>Ansicht → Mischpult-Anzeigen</b> oder in den Einstellungen unter Darstellung ausblenden.</p>
+
+  <h2>Dritter Player</h2>
+  <p>Wer mehr Platz zum Überblenden oder Vorbereiten braucht, schaltet den <b>dritten Player (C)</b> ein: mit dem <b>Plus am rechten Rand der Player</b> (die Maus dorthin bewegen, es blendet sich ein; mit der Tastatur springt <kbd>Tab</kbd> hin), im Menü <b>Ansicht → Dritter Player (C)</b>, mit <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>3</kbd> oder in den <b>Einstellungen unter Ansicht</b>. Ausschalten geht auf demselben Weg (das Plus wird zum Minus), aber nur, wenn Player C gerade nicht läuft. Radiofrog sagt „Player C hinzugefügt“ bzw. „entfernt“ an. Sofort danach stehen drei Player in einer Reihe, im Mischpult gibt es einen Regler dafür, <kbd>Alt</kbd>+<kbd>3</kbd> liest Player C vor, und Tasten lassen sich wie für A und B belegen („PLAYER 1-3 START/STOP“ usw.). Die Stückauswahl nimmt für das nächste Stück den ersten freien Player. Standardmäßig sind es zwei.</p>
+
+  <h2>Fenster anpassen</h2>
+  <p>Unter <b>Ansicht → Fenster anpassen …</b> (<kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>L</kbd>) legst du selbst fest, wo Player, Playlist, Cartwall, Bibliothek und Mischpult liegen und wie groß sie sind. Über jedem Bereich erscheint ein Rahmen. <b>Mit der Maus:</b> in der Mitte ziehen verschiebt den Bereich, an Rändern und Ecken ziehen ändert die Größe. <b>Ohne Maus:</b> <kbd>Tab</kbd> wählt den Bereich, die <kbd>Pfeiltasten</kbd> verschieben ihn, <kbd>Umschalt</kbd>+<kbd>Pfeiltasten</kbd> ändern die Größe, mit <kbd>Strg</kbd> geht es in größeren Schritten. Radiofrog sagt nach jedem Schritt die neue Lage an („Playlist: Spalte 1, Zeile 6, Breite 13, Höhe 14“) welche Bereiche er überdeckt („Überdeckt Cartwall“) und warum etwas nicht geht („Am Rand des Fensters“). <kbd>Enter</kbd> oder <b>Fertig</b> speichert, <kbd>Escape</kbd> oder <b>Abbrechen</b> verwirft, <b>Standard</b> stellt die ursprüngliche Anordnung wieder her. Bereiche dürfen sich überlappen, damit große Bereiche an anderen vorbeipassen; der Bereich weiter hinten in der Reihenfolge Player, Playlist, Cartwall, Bibliothek, Mischpult liegt oben. In der Einfachen Ansicht ist das Anpassen aus.</p>
+  <h2>Einfache Ansicht</h2>
+  <p>Du wechselst zwischen der vollen Oberfläche und einer ruhigen mit <b>Strg+Umschalt+E</b>, über <b>Ansicht → Einfache Ansicht</b> oder unter <b>Einstellungen → Darstellung und Barrierefreiheit → Ansicht</b>. Radiofrog sagt den Wechsel an und merkt sich deine Wahl.</p>
+  <p>Die einfache Ansicht zeigt nur den laufenden Titel mit Restzeit, die Playlist und die wichtigsten Knöpfe: Automation, Assist, Weiter, Streams und Uhr. Cartwall, Player, Bibliothek, Mischpult, Talkover, Mithören, REC und MIDI sind ausgeblendet. <b>Tab</b> und <b>Umschalt+Tab</b> machen in der Playlist nichts, damit man sich nicht verirrt. Mit den Pfeiltasten wählst du einen Titel, alles Weitere kommt über das Kontextmenü und die Menüleiste (<b>Alt</b> oder <b>F10</b>). <b>F6</b> springt zur Kopfleiste und wieder zurück zur Playlist.</p>
+  <h2>Musikdatenbank</h2>
+  <figure><img src="img/musikdb-hell.jpg" alt="Fenster Musikdatenbank mit Suchfeld, Filtern für Genre, Stimmung, Jahr und Ruhezeit und einer Tabelle mit Interpret, Titel, Album, Genre, Jahr, Tempo, Dauer, Stimmung, Bewertung, Spielzähler und zuletzt gespielt"></figure>
+  <p>Die Musikdatenbank öffnest du mit <b>Datei → Musikdatenbank</b> oder <b>Strg+Umschalt+M</b>. Sie zeigt alle Titel deiner Bibliothek in einer Tabelle mit Interpret, Titel, Album, Genre, Jahr, Tempo (BPM), Dauer, Stimmung, Bewertung, Anzahl Spielungen und dem Zeitpunkt, zu dem ein Titel zuletzt lief. Screenreader lesen die Tabelle Zelle für Zelle mit den Spaltenüberschriften.</p>
+  <p><b>Suchen und filtern:</b> Das Suchfeld durchsucht Interpret, Titel, Album, Genre, Jahr, Stimmung, Kommentar und deine eigenen Felder; alle Wörter müssen vorkommen. Darunter grenzen Art, Genre, Stimmung, Jahr von/bis, Mindest-Bewertung und „Nicht gespielt seit … Tagen“ die Treffer ein. „Nur noch nie gespielte Titel“ zeigt, was noch nie auf Sendung war. Sortieren geht über „Sortieren nach“ oder per Klick auf eine Spaltenüberschrift. Pfeil runter vom Suchfeld springt in die Liste; das Ergebnis wird angesagt, zum Beispiel „12 Treffer von 3482 Titeln“.</p>
+  <p><b>In die Playlist:</b> Titel markieren (Umschalt oder Strg für mehrere) und Eingabe drücken oder „In Playlist einlegen“ wählen. Sie landen am Ende der Playlist.</p>
+  <p><b>Bearbeiten:</b> F2 oder „Bearbeiten …“ öffnet Titel, Interpret, Album, Genre, Jahr, Tempo, Stimmung, Bewertung (0 bis 5), Kommentar und deine eigenen Felder. Bei mehreren markierten Titeln gilt nur, was du ausfüllst; leere Felder bleiben unverändert – so setzt du das Genre für ein ganzes Album in einem Schritt. Titel, Interpret, Album, Genre, Jahr, Tempo und Kommentar schreibt Radiofrog auf Wunsch auch in die Audiodatei. Stimmung, Bewertung und eigene Felder liegen nur in der Datenbank und bleiben auch beim Neueinlesen der Ordner erhalten.</p>
+  <p><b>Spielzähler:</b> Jeder Titel, der auf Sendung geht, wird mitgezählt und mit Datum und Uhrzeit vermerkt. Die eigenen Felder legst du unter <b>Einstellungen → Bibliothek → Musikdatenbank</b> fest, zum Beispiel „Anlass, Tempo“.</p>
+  <p><b>Sendung füllen mit der Datenbank:</b> Unter <b>Einstellungen → Bibliothek → Sendung füllen</b> beschränkst du das Füllen auf bestimmte Genres oder Stimmungen, lässt gerade gespielte Titel eine Weile ruhen und bevorzugst Titel, die lange nicht liefen.</p>
+  <h2>Vorproduktion: Übergänge hören und gestalten</h2>
+  <figure><img src="img/vorproduktion.jpg" alt="Vorproduktionseditor mit Sendungsfolge und übereinanderliegenden Wellenformen"><figcaption>Sendungsfolge links, ausgewählter Übergang rechts. Details sind zunächst eingeklappt.</figcaption></figure>
+  <p>Mehrere Playlist-Elemente auswählen und F2 drücken. Alternativ „Aktionen → Vorproduktion und Frogmix“ oder Strg+Umschalt+F2 verwenden. Der Editor öffnet eine Arbeitskopie und zeigt direkt den Übergang vom ersten zum zweiten Element.</p>
+  <p><b>Der normale Ablauf:</b> Links einen Titel wählen. Rechts stehen sein Vorgänger und der Titel als getrennte Wellenformspuren auf derselben Zeitachse. Strg+Leertaste oder „Vorhören“ spielt den Übergang nur auf dem Vorhörgerät. „Pause / weiter“ hält die Position fest, „Stopp“ beendet die Vorschau. Strg+Punkt stoppt ebenfalls. Alt+Links und Alt+Rechts beziehungsweise Zurück und Weiter wählen den vorherigen oder nächsten Übergang.</p>
+  <p>Mit „Früher“ und „Später“ oder Strg+Links/Rechts den Einsatz ändern. Die Schrittweite ist direkt daneben wählbar. Nachfolgende Elemente werden gemeinsam verschoben, damit ihre Übergänge erhalten bleiben. Ein unterlegter Sprachbeitrag verschiebt sich innerhalb seines Musikbetts, ohne folgende Songs mitzunehmen. Die Ausblenddauer des Vorgängers ist direkt wählbar. Mit der Maus kann auch der kommende Audioblock verschoben und der Blendenpunkt gezogen werden. Überlappung oder Pause werden zusätzlich in Worten angezeigt; die Maus ist nicht erforderlich.</p>
+  <p>„Weich überblenden“ setzt einen zweisekündigen Übergang, bei kurzen Elementen entsprechend weniger. „Sprache über Musik“ legt den gewählten Beitrag über den vorherigen Musiktitel. Passt er in dessen Ramp, endet er am Ramp-Ende; sonst beginnt er kurz nach Musikstart. Ein Beitrag, der länger als das Musikbett ist, wird nicht automatisch gekürzt. Musik wird um 12 dB abgesenkt. Unter „Mehr“ stehen direkter Anschluss, Originalübergang zum Hörvergleich, Zoom und Vorhörposition zur Verfügung. Ein Klick auf die Zeitachse setzt ebenfalls die Vorhörposition.</p>
+  <p>Rückgängig und Wiederholen sind mit Strg+Z/Y erreichbar, solange kein Textfeld aktiv ist. Erweiterte Cue-Punkte, Titel, Art, Pegel, genaue Startzeiten, Master und Musikabsenkung befinden sich unter „Details“. Nur tatsächlich geänderte Felder werden auf die Auswahl angewendet; separate Änderungs-Häkchen sind nicht nötig. Beim Auswahlwechsel, Vorhören oder Speichern werden Änderungen automatisch geprüft und übernommen. Mit Strg+A in der Sendungsfolge lassen sich mehrere Elemente gemeinsam bearbeiten.</p>
+  <p>Unter „Element bearbeiten“ sind Verschieben und Entfernen erreichbar. Dabei werden die verbleibenden Elemente neu mit weichen Übergängen angeschlossen. „Dateien hinzufügen“ ergänzt Songs, Beiträge oder Jingles. „Titeldaten in Playlist übernehmen“ in Details aktualisiert ausdrücklich die zugeordneten Titel und Cue-Punkte. Läuft ein betroffener Titel, wird die gesamte Übernahme abgelehnt. Mehrspur-Startzeiten gelten für den Frogmix.</p>
+  <p>„Sendung exportieren“ oder Strg+E speichert die komplette Produktion als Stereo-WAV, 48 kHz, 16 Bit. Der Export läuft auf deinem Rechner, ist abbrechbar und erhält bei Fehler oder Abbruch eine bestehende Zieldatei. Auf Wunsch wird die fertige Sendung in die Playlist eingefügt. Unter „Projekt“ beziehungsweise Strg+S/O speichern oder laden; Quelldateien bleiben an ihren gespeicherten Pfaden. Export-Spitzenbegrenzer bei -1 dBFS, keine automatische Lautheitsnormalisierung. Grenzen: 500 Elemente, sechs Stunden und 16 gleichzeitig spielende Elemente. Bestehende Projektdateien bleiben lesbar.</p>
+  <p><b>Vorhören im Cue-Editor:</b> unter Audio-Ausgänge ein Vorhörgerät einrichten. Im Editor „Ab Punkt vorhören“, „Ende vorhören“, „Ramp vorhören“ (Strg+Alt+Leertaste) oder Umschalt+Klick in die Wellenform benutzen. „Vorhören stoppen“ und Schließen beenden das Vorhören. Es gelangt niemals auf den Stream oder in die Aufnahme.</p>
+  <p><b>LED-Farben:</b> Systemsteuerung → Fernsteuerung (MIDI) → LED-Farben. Farben für bereit, spielt, endet bald und Vorhören auswählen, anschließend Übernehmen. mk1 bietet Rot, Grün und Gelb; mk2 RGB. Bei Ende kann das Blinken abgeschaltet werden.</p>
+  <p><b>Bedienung mit Screenreader:</b> Strg+F1 öffnet die Tastaturhilfe. Alt+P springt zur Playlist, Strg+Umschalt+P öffnet deren Aktionen. Alt+G liest den laut.fm-Prüfstatus und die Warnung des gewählten Titels; Strg+Umschalt+R öffnet die vollständigen Prüfdetails. Neue Konflikte werden angesagt und stehen im zugänglichen Namen jedes Titels. Im Cue-Editor das gewünschte Zeitfeld mit Tab wählen und die Zeit eingeben; Strg+Leertaste hört direkt ab diesem Punkt vor. Strg+Umschalt+Leertaste hört das Ende vor, Strg+Punkt stoppt. Farben und die Wellenform sind zur Bedienung nicht erforderlich. LED-Einstellungen verwenden benannte Zustände und Farbnamen. Im Adminbereich nennen die Knöpfe den jeweiligen Nutzer; Passwortanzeige meldet geöffnet/geschlossen und Änderungen werden vorgelesen.</p>
+  <p><b>Stationsprüfung:</b> laut.fm-Station unter den laut.fm-Einstellungen eintragen oder den Stations-Streamhost benutzen. Die Prüfung läuft automatisch: bekannte Konflikte werden in der Playlist rot markiert, der Grund steht am Titel. Fehlende Angaben erscheinen als Hinweise. Unter „Aktionen → laut.fm-Prüfung – Details“ stehen der bekannte Verlauf und das vollständige Ergebnis. Auch Dateien hinzufügen, Öffnen, Speichern und Gespielte entfernen stehen platzsparend im Menü „Aktionen“. Wiederholungen sowie die Grenzen von vier Künstler- und drei Albumtiteln in drei Stunden und drei Künstler-/zwei Albumtiteln in Folge erzeugen Warnungen. Album kann im Titel-Editor ergänzt werden. Die API-Historie ist ein Ausschnitt: unbekannte Titel und fehlende Tags verhindern eine vollständige Prüfung. Warnungen blockieren den Start nicht.</p>
+  <p>Regelgrundlage: <a href="https://gvl.de/rechtenutzerinnen/lizenzierung-durch-die-gvl/webradio-und-ladenfunk">GVL – Betriebsvoraussetzungen, Musikprogramm</a>. Die integrierte Prüfung ersetzt keine vollständige Prüfung aller Betriebsvoraussetzungen.</p>
+  <p><b>Langsamer erster Start nach dem Hochfahren:</b> die Startanzeige nennt den aktuellen Schritt. Der Bibliotheksindex lädt im Hintergrund. Unter <span class="path">%LOCALAPPDATA%\Radiolist\startzeiten.log</span> stehen Zeiten ab Programmeinstieg; Wartezeit durch Windows vor dem Programmeinstieg kann dort nicht erfasst werden. Das Protokoll ist auf 128 KiB plus eine vorherige Datei begrenzt.</p>
+  <div class="box tip"><b class="t">Hilfe holen</b><p>Fehlermeldungen stehen unten rechts im Fenster und im Encoder-Status. Abstürze protokolliert Radiofrog in <code>%LOCALAPPDATA%\Radiolist\fehler.log</code> – diese Datei hilft bei der Fehlersuche.</p></div>
+</section>
+</body>
+</html>
