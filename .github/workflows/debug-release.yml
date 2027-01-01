@@ -1,0 +1,39 @@
+# Baut nach jedem Commit auf main Debug-Pakete und ersetzt damit die Vorabversion „debug“
+name: Debug Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: debug-release
+  cancel-in-progress: true
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - name: Tests
+        run: dotnet run --project tests
+      - name: Windows (Debug)
+        run: |
+          mkdir -p out
+          dotnet build src -c Debug -p:DebugType=embedded
+          cp src/bin/Debug/net48/Radiofrog.exe out/Radiofrog-debug.exe
+          cp src/bin/Debug/net481/Radiofrog.exe out/Radiofrog-ARM64-debug.exe
+      - name: Linux (Debug)
+        run: |
+          dotnet publish linux/Radiofrog.Linux.csproj -c Debug -r linux-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=embedded -o linux/publish
+          python3 linux/build-deb.py
+          mv out/Radiofrog-Linux-amd64.deb out/Radiofrog-Linux-amd64-debug.deb
+      - name: Vorabversion veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete debug --yes --cleanup-tag || true
+          gh release create debug out/*-debug.* --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "Debug-Build" --notes "Automatisch gebaut aus ${GITHUB_SHA::7}. Nur zur Fehlersuche, ungetestet."
