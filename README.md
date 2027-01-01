@@ -1,0 +1,22 @@
+# Radiofrog
+
+Sendesoftware für Webradio: zwei Player mit Automation, Cartwall, bis zu vier Mikrofone plus Gäste-Leitung,
+Talkover, Stream an Icecast/Shoutcast und laut.fm, Aufnahme, Steuerung mit dem AKAI APC mini.
+Bedienbar mit Maus, Tastatur und Screenreader.
+
+## Aufbau
+
+- `src/` – Windows-App (WPF, .NET Framework 4.8 / 4.8.1) und gemeinsamer Kern (`src/Core`, `src/Shared`)
+- `linux/` – Linux-Oberfläche (GTK) und Engine (.NET 8)
+- `tests/` – Tests des Kerns, laufen ohne Soundkarte
+- `installer/` – NSIS-Installer
+
+## Bauen
+
+    ./build.sh
+
+Siehe auch `BARRIEREFREIHEIT.md`. Lizenzen mitgelieferter Bestandteile liegen in `src/Assets/`.
+
+## Lizenz
+
+GPL-3.0, siehe `LICENSE`.

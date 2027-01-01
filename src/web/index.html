@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1720">
+<!-- Nur eigene Dateien: kein Nachladen/Senden ins Netz, keine eingeschleusten Skripte (Titel-Tags, Cartwall-Dateien) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Radiofrog</title>
+<link rel="icon" href="icons/radiofrog.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#pl-list">Zur Playlist springen</a>
+<div id="app">
+  <header id="top" aria-label="Sendestatus">
+    <h1 class="brand"><img src="icons/radiofrog.png" alt="" width="22" height="22"><span id="station-name" class="lbl-long">Radiofrog</span></h1>
+    
+    <div id="onair" class="lamp" role="img" aria-label="On Air: aus" title="Leuchtet, sobald ein Mikrofon offen ist">ON AIR</div>
+    <div class="seg" role="group" aria-label="Betriebsart">
+      <button id="mode-auto" aria-pressed="false" data-cmd="AUTOMATION 1 ON" title="Automation (F5): Titel laufen von selbst nacheinander">Automation</button>
+      <button id="mode-assist" aria-pressed="false" data-cmd="AUTOMATION 1 OFF" title="Assist: Du startest jeden Titel selbst">Assist</button>
+    </div>
+    <button id="btn-next" class="btn" data-cmd="PLAYLIST 1 NEXT" title="Nächsten Titel starten, laufenden ausblenden (Leertaste)" aria-label="Weiter"><span aria-hidden="true">⏭</span><span class="lbl-long"> Weiter</span></button>
+    <button id="btn-talk" aria-pressed="false" class="btn toggle" data-cmd="TALKOVER ON/OFF" title="Musik absenken (F6)">Talkover</button>
+    <button id="btn-ad" class="btn ad" title="laut.fm-Werbung auslösen (Werbe-Trigger)" hidden>Werbung</button>
+    <button id="btn-news" class="btn" title="laut.fm-Nachrichten einplanen" aria-haspopup="menu" aria-label="Nachrichten"><span class="lbl-long">Nachrichten</span><span class="lbl-short">Nachr.</span></button>
+    <div class="spacer"></div>
+    <div id="stream-chips" class="chips" role="group" aria-label="Streams"></div>
+    <button id="rec" aria-pressed="false" class="chip rec" data-cmd="RECORD ON/OFF" title="Sendung mitschneiden">● REC</button>
+    <button id="midi-chip" class="chip" title="MIDI-Controller"></button>
+    <div id="clock" aria-hidden="true">00:00:00</div>
+    <button id="btn-menu" class="btn icon" title="Menü" aria-label="Menü" aria-haspopup="menu">☰</button>
+  </header>
+
+  <main id="main">
+    <section id="left">
+      <div id="players" role="region" aria-label="Player"></div>
+      <section id="playlist" class="pane" aria-labelledby="pl-h">
+        <div class="pane-head">
+          <h2 id="pl-h">Playlist</h2>
+          <span id="pl-info" class="muted"></span>
+          <div class="spacer"></div>
+          <button class="btn sm" id="pl-actions" aria-haspopup="menu" title="Playlist-Aktionen">Aktionen ▾</button>
+        </div>
+        <div class="pl-cols" aria-hidden="true"><span>Start</span><span></span><span>Titel</span><span>Art</span><span class="r">Länge</span></div>
+        <div id="pl-list" class="list" tabindex="0" role="listbox" aria-multiselectable="true" aria-label="Playlist"></div>
+        <div id="ramp" class="ramp" hidden aria-hidden="true" title="Klicken: für diesen Titel ausblenden">
+          <div class="r-label">Intro</div>
+          <div class="r-time">0:00.0</div>
+          <div class="r-title"></div>
+          <div class="r-bar"><i></i></div>
+          <div class="r-hint">bis der Gesang einsetzt</div>
+        </div>
+      </section>
+    </section>
+
+    <section id="right">
+      <section id="cartwall" class="pane" aria-labelledby="cw-h">
+        <div class="pane-head">
+          <h2 id="cw-h">Cartwall</h2>
+          <div id="cart-pages" class="tabs" role="tablist"></div>
+          <div class="spacer"></div>
+          <span id="cart-mode" class="pill warn" hidden>Vorhören</span>
+          <button class="btn sm" id="cart-faders" aria-pressed="false" title="Lautstärkeregler an den Tasten ein-/ausblenden">Regler</button>
+          <button class="btn sm" data-cmd="CARTWALL FADEOUT ALL" title="Alle Carts ausblenden (Esc)">Alle aus</button>
+          <button class="btn sm icon" id="cart-menu" title="Cartwall laden/speichern" aria-label="Cartwall-Menü" aria-haspopup="menu">⋯</button>
+        </div>
+        <div id="cart-grid" role="group" aria-label="Cart-Tasten"></div>
+      </section>
+      <section id="browser" class="pane" aria-label="Bibliothek, Ordner und Protokoll">
+        <div class="pane-head">
+          <div class="tabs" role="tablist" aria-label="Ansicht">
+            <button class="tab on" data-tab="lib" role="tab" id="t-lib" aria-controls="tab-lib" aria-selected="true">Bibliothek</button>
+            <button class="tab" data-tab="dir" role="tab" id="t-dir" aria-controls="tab-dir" aria-selected="false" tabindex="-1">Ordner</button>
+            <button class="tab" data-tab="log" role="tab" id="t-log" aria-controls="tab-log" aria-selected="false" tabindex="-1">Protokoll</button>
+            <button class="tab" data-tab="enc" role="tab" id="t-enc" aria-controls="tab-enc" aria-selected="false" tabindex="-1">Encoder</button>
+            <button class="tab remote-only" data-tab="notes" role="tab" id="t-notes" aria-controls="tab-notes" aria-selected="false" tabindex="-1">Notizen</button>
+            <button class="tab remote-only" data-tab="music" role="tab" id="t-music" aria-controls="tab-music" aria-selected="false" tabindex="-1">Musik</button>
+            <button class="tab remote-only" data-tab="ears" role="tab" id="t-ears" aria-controls="tab-ears" aria-selected="false" tabindex="-1">Hörer</button>
+          </div>
+          <div class="spacer"></div>
+          <span id="lib-status" class="muted"></span>
+        </div>
+        <div id="tab-lib" class="tabpane" role="tabpanel" aria-labelledby="t-lib">
+          <input id="lib-q" type="search" placeholder="Interpret oder Titel suchen …" aria-label="Bibliothek durchsuchen" aria-controls="lib-list" autocomplete="off">
+          <div id="lib-list" class="list" tabindex="0" role="listbox" aria-label="Suchergebnisse"></div>
+        </div>
+        <div id="tab-dir" class="tabpane" role="tabpanel" aria-labelledby="t-dir" hidden>
+          <div id="dir-path" class="crumb"></div>
+          <div id="dir-list" class="list" tabindex="0" role="listbox" aria-label="Ordnerinhalt"></div>
+        </div>
+        <div id="tab-enc" class="tabpane" role="tabpanel" aria-labelledby="t-enc" hidden>
+          <div id="enc-list" class="list enc-list"></div>
+        </div>
+        <div id="tab-notes" class="tabpane" role="tabpanel" aria-labelledby="t-notes" hidden>
+          <div class="row-tools"></div>
+          <textarea id="notes-text" aria-label="Notizen für die Sendung" spellcheck="false"></textarea>
+        </div>
+        <div id="tab-music" class="tabpane" role="tabpanel" aria-labelledby="t-music" hidden>
+          <div class="music-filters">
+            <input id="music-q" type="search" placeholder="Suche in Interpret, Titel, Album, Genre, Stimmung …" aria-label="Musikdatenbank durchsuchen" autocomplete="off">
+            <label>Genre <select id="music-genre"><option value="">Alle</option></select></label>
+            <label>Stimmung <select id="music-mood"><option value="">Alle</option></select></label>
+            <label><input type="checkbox" id="music-never"> nur nie gespielte</label>
+          </div>
+          <div id="music-status" class="muted" role="status"></div>
+          <div id="music-list" class="list" role="list" aria-label="Treffer der Musikdatenbank"></div>
+        </div>
+        <div id="tab-ears" class="tabpane" role="tabpanel" aria-labelledby="t-ears" hidden>
+          <div class="row-tools"><button class="btn sm" id="ears-refresh">Jetzt abfragen</button></div>
+          <div id="ears-big" class="ears-big" aria-label="Hörer jetzt">–</div>
+          <div id="ears-sum" role="status" aria-live="polite"></div>
+          <div id="ears-list" class="list" role="list" aria-label="Verlauf der Änderungen"></div>
+        </div>
+        <div id="tab-log" class="tabpane" role="tabpanel" aria-labelledby="t-log" hidden>
+          <div class="row-tools"><button class="btn sm" data-act="log.open">Protokoll-Ordner öffnen</button></div>
+          <div id="log-list" class="list" role="list" aria-label="Zuletzt gesendet"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <section id="mixer" aria-label="Mischpult"></section>
+</div>
+
+<div id="conn" role="status" aria-live="polite" hidden></div>
+<div id="menu" class="popup" role="menu" hidden></div>
+<div id="ctx" class="popup" role="menu" hidden></div>
+<div id="toasts"></div>
+<dialog id="dlg"></dialog>
+<dialog id="tour" class="tour"></dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworks>net48;net481</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Radiofrog</AssemblyName>
+    <RootNamespace>Radiofrog</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <StartupObject>Radiofrog.Program</StartupObject>
+    <Version>1.9.9</Version>
+    <Product>Radiofrog</Product>
+    <Description>Radio-Sendesoftware: Playlist, Cartwall, Mikrofone, Stream, APC mini</Description>
+    <PlatformTarget>x64</PlatformTarget>
+    <PlatformTarget Condition="'$(TargetFramework)' == 'net481'">ARM64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <DebugType>none</DebugType>
+    <NoWarn>CS0067;CS0414;NU1701</NoWarn>
+    <WebRoot>$(MSBuildProjectDirectory)/web</WebRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net481" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <PackageReference Include="NAudio.Core" Version="2.2.1" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="NAudio.Midi" Version="2.2.1" />
+    <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Security" />
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+    <Resource Include="Assets\icon-64.png" />
+    <Resource Include="Assets\banner.png" />
+    <Resource Include="Assets\icon-256.png" />
+    <Resource Include="Assets\icon-light-64.png" />
+    <Resource Include="Assets\icon-light-256.png" />
+    <Resource Include="Assets\icon-recorder-64.png" />
+    <Reference Include="UIAutomationProvider" />
+    <Reference Include="UIAutomationTypes" />
+    <!-- NVDA Controller Client (LGPL 2.1): direkte Ansagen über NVDA -->
+    <EmbeddedResource Include="Assets\nvda\nvdaControllerClient-x64.dll" LogicalName="native.x64.nvdaControllerClient.dll" />
+    <EmbeddedResource Include="Assets\nvda\nvdaControllerClient-arm64.dll" LogicalName="native.arm64.nvdaControllerClient.dll" />
+    <EmbeddedResource Include="Assets\vst3\LICENSE-Steinberg.txt" LogicalName="licenses.vst3.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(WebRoot)/**/*.*">
+      <LogicalName>web/$([MSBuild]::MakeRelative('$(WebRoot)/', '%(FullPath)').Replace('\','/'))</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <!-- Eine einzige Exe: NuGet-DLLs einbetten -->
+  <Target Name="EmbedDependencies" AfterTargets="ResolveReferences">
+    <ItemGroup>
+      <EmbeddedResource Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Extension)' == '.dll' And '%(ReferenceCopyLocalPaths.DestinationSubDirectory)' == ''">
+        <LogicalName>deps.%(ReferenceCopyLocalPaths.Filename)%(ReferenceCopyLocalPaths.Extension)</LogicalName>
+      </EmbeddedResource>
+    </ItemGroup>
+  </Target>
+<ItemGroup><EmbeddedResource Include="../translations/en.json" LogicalName="i18n.en.json" /></ItemGroup>
+</Project>

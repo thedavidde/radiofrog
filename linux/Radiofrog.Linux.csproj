@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><AssemblyName>Radiofrog.Linux</AssemblyName><RootNamespace>Radiofrog.Linux</RootNamespace><Version>1.9.9</Version><Nullable>disable</Nullable><InvariantGlobalization>true</InvariantGlobalization><DebugType>none</DebugType><NoWarn>CA1416;CS0169</NoWarn></PropertyGroup>
+ <ItemGroup><Compile Include="../src/Core/**/*.cs"/><Compile Include="../src/Shared/**/*.cs"/><Compile Remove="Controller.cs"/><None Include="../src/web/**/*" Exclude="../src/web/js/mock.js" Link="web/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/><PackageReference Include="NAudio.Core" Version="2.2.1"/><PackageReference Include="Newtonsoft.Json" Version="13.0.3"/><PackageReference Include="TagLibSharp" Version="2.3.0"/></ItemGroup>
+<ItemGroup><EmbeddedResource Include="../translations/en.json" LogicalName="i18n.en.json" /></ItemGroup>
+</Project>
