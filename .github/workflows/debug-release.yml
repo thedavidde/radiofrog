@@ -36,4 +36,4 @@ jobs:
         run: |
           gh release delete debug --yes --cleanup-tag || true
           gh release create debug out/*-debug.* --prerelease --latest=false --target "$GITHUB_SHA" \
-            --title "Debug-Build" --notes "Automatisch gebaut aus ${GITHUB_SHA::7}. Nur zur Fehlersuche, ungetestet."
+            --title "Debug build" --notes "Built automatically from ${GITHUB_SHA::7}. For troubleshooting only, untested. / Automatisch gebaut, nur zur Fehlersuche, ungetestet."

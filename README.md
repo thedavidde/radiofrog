@@ -1,38 +1,45 @@
 # Radiofrog
 
-**[Download der aktuellen Version](https://github.com/thedavidde/radiofrog/releases/latest)**
+**English** | [Deutsch](README.de.md)
 
-Sendesoftware für Webradio: zwei Player mit Automation, Cartwall, bis zu vier Mikrofone plus Gäste-Leitung,
-Talkover, Stream an Icecast/Shoutcast und laut.fm, Aufnahme, Steuerung mit dem AKAI APC mini.
-Bedienbar mit Maus, Tastatur und Screenreader.
+**[Download the latest version](https://github.com/thedavidde/radiofrog/releases/latest)**
 
-## Bildschirmfotos
+Playout software for web radio: two players with automation, cartwall, up to four microphones plus a guest line,
+talkover, streaming to Icecast/Shoutcast and laut.fm, recording, and control with the AKAI APC mini.
+Works with mouse, keyboard and screen readers.
 
-![Radiofrog unter Windows: zwei Player mit Wellenform, Playlist, Cartwall, Bibliothek und Mischpult](guide/img/windows.jpg)
+The app is available in **English and German**. You can switch under
+*Sprache / Language* in the settings.
 
-Sendungs-Studio und Musikdatenbank (unter Linux, mit Beispieltiteln):
+## Screenshots
 
-| Sendungs-Studio | Musikdatenbank |
+The screenshots show the German interface.
+
+![Radiofrog on Windows: two players with waveforms, playlist, cartwall, library and mixer](guide/img/windows.jpg)
+
+Show studio and music database (on Linux, with sample tracks):
+
+| Show studio | Music database |
 |---|---|
-| ![Sendungs-Studio mit Zeitleiste und Übergängen](guide/img/studio-hell.jpg) | ![Musikdatenbank mit Suche, Filtern und Titelliste](guide/img/musikdb-hell.jpg) |
+| ![Show studio with timeline and transitions](guide/img/studio-hell.jpg) | ![Music database with search, filters and track list](guide/img/musikdb-hell.jpg) |
 
-## Aufbau
+## Layout
 
-- `src/` – Windows-App (WPF, .NET Framework 4.8 / 4.8.1) und gemeinsamer Kern (`src/Core`, `src/Shared`)
-- `linux/` – Linux-Oberfläche (GTK) und Engine (.NET 8)
-- `tests/` – Tests des Kerns, laufen ohne Soundkarte
-- `installer/` – NSIS-Installer
+- `src/` – Windows app (WPF, .NET Framework 4.8 / 4.8.1) and shared core (`src/Core`, `src/Shared`)
+- `linux/` – Linux interface (GTK) and engine (.NET 8)
+- `tests/` – core tests, no sound card needed
+- `installer/` – NSIS installer
 
-## Bauen
+## Building
 
     ./build.sh
 
-Siehe auch `BARRIEREFREIHEIT.md`. Lizenzen mitgelieferter Bestandteile liegen in `src/Assets/`.
+Accessibility notes (German): `BARRIEREFREIHEIT.md`. Licenses of bundled components are in `src/Assets/`.
 
-## Lizenz
+## Manual
 
-GPL-3.0, siehe `LICENSE`.
+Every release includes the manual as a PDF (German only for now). Source: `guide/guide.html`, build with `node guide/build.mjs`.
 
-## Anleitung
+## License
 
-Die Anleitung als PDF liegt bei jeder Release. Quelle: `guide/guide.html`, bauen mit `node guide/build.mjs`.
+GPL-3.0, see `LICENSE`.
