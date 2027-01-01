@@ -150,13 +150,14 @@ namespace Radiofrog
             // Every launch starts with an empty playlist; automation is started explicitly.
             _audio = new AudioHost(_engine);
             StartupProgress.Report(global::Radiofrog.Core.L.T("Audioausgänge und Mikrofone verbinden …"));
+            Updater.Cleanup();
             _audio.Start();
             StartupProgress.Report(global::Radiofrog.Core.L.T("MIDI-Gerät verbinden …"));
             _midi = new MidiHost(_engine);
             _midi.Connect();
             _library = new Library();
             _library.Updated += () => _bridge?.Post(new { type = "library.updated", count = _library.Count, status = _library.Status });
-            _bridge = new Bridge(new WinBridgeHost(this), _engine, new WinAudioInfo(_audio), new WinMidiInfo(_midi), _library);
+            _bridge = new Bridge(new WinBridgeHost(this), _engine, new WinAudioInfo(_audio), new WinMidiInfo(_midi), _library, new WinUpdater());
             _bridge.StartRemote(path =>
             {
                 using (var st = typeof(MainWindow).Assembly.GetManifestResourceStream("web/" + path))

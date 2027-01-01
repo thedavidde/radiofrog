@@ -2416,6 +2416,19 @@
     "Mehrspaltige Playlist. Spalten: ": "Multi-column playlist. Columns: ",
     "Playlist als Liste wie bisher. Die Spalten sind gespeichert.": "Playlist as a list as before. The columns are saved.",
     "Hoch und runter wählen den Titel, Eingabe lädt als Nächstes, F2 bearbeitet, Strg+Pfeil verschiebt, Entf entfernt, Kontextmenü-Taste zeigt alle Aktionen. Mehrspaltige Ansicht mit eigenen Spalten: Ansicht, Playlist-Spalten.": "Up and down choose the item, Enter loads it as next, F2 edits, Ctrl+Arrow moves, Delete removes, the context menu key shows all actions. Multi-column view with your own columns: View, Playlist columns.",
-    "Die mehrspaltige Playlist ist eine Option; die bisherige Listenansicht bleibt Standard. Hier wählst du, welche Spalten sie zeigt und in welcher Reihenfolge. Genau diese Angaben liest der Screenreader pro Zeile vor, in dieser Reihenfolge. Leertaste schaltet die gewählte Spalte ein oder aus, Alt+Pfeil hoch und Alt+Pfeil runter verschieben sie. Steht „Status“ oder „Art“ ganz vorn, hörst du sofort, ob zum Beispiel eine Moderation folgt. Die Startzeit wird nicht automatisch vorgelesen, weil sie sich laufend ändert; sie steht in der Zeile und im Hilfetext.": "The multi-column playlist is an option; the previous list view stays the default. Here you choose which columns it shows and in which order. The screen reader reads exactly these details for each row, in this order. Space switches the selected column on or off, Alt+Up and Alt+Down move it. With \"Status\" or \"Type\" first, you hear at once whether, for example, a voice track follows. The start time is not read automatically because it keeps changing; it is shown in the row and in its help text."
+    "Die mehrspaltige Playlist ist eine Option; die bisherige Listenansicht bleibt Standard. Hier wählst du, welche Spalten sie zeigt und in welcher Reihenfolge. Genau diese Angaben liest der Screenreader pro Zeile vor, in dieser Reihenfolge. Leertaste schaltet die gewählte Spalte ein oder aus, Alt+Pfeil hoch und Alt+Pfeil runter verschieben sie. Steht „Status“ oder „Art“ ganz vorn, hörst du sofort, ob zum Beispiel eine Moderation folgt. Die Startzeit wird nicht automatisch vorgelesen, weil sie sich laufend ändert; sie steht in der Zeile und im Hilfetext.": "The multi-column playlist is an option; the previous list view stays the default. Here you choose which columns it shows and in which order. The screen reader reads exactly these details for each row, in this order. Space switches the selected column on or off, Alt+Up and Alt+Down move it. With \"Status\" or \"Type\" first, you hear at once whether, for example, a voice track follows. The start time is not read automatically because it keeps changing; it is shown in the row and in its help text.",
+    "Diagnose": "Diagnostics",
+    "Nach Updates suchen": "Check for updates",
+    "Nach Updates suchen …": "Check for updates …",
+    "Das angebotene Update ist nicht neuer als die installierte Version.": "The offered update is not newer than the installed version.",
+    "Suche nach Updates …": "Checking for updates …",
+    "Update fehlgeschlagen: ": "Update failed: ",
+    "Update installieren": "Install update",
+    "Update-Prüfung nicht möglich": "Update check not possible",
+    "Update-Server nicht erreichbar: ": "Update server unreachable: ",
+    "Update-Status": "Update status",
+    "Über und Updates": "About and updates",
+    "Update bereit – Radiofrog schließt sich jetzt.": "Update ready – Radiofrog is closing now.",
+    "Webseite öffnen": "Open website"
   }
 }

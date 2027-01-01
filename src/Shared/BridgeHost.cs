@@ -49,4 +49,9 @@ namespace Radiofrog.Win
         List<string> OutputDevices();
     }
 
+    public interface IUpdaterHost
+    {
+        Task<object> CheckAsync();
+        Task<string> InstallAsync(Action<long, long> progress);
+    }
 }

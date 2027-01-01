@@ -41,7 +41,7 @@ namespace Radiofrog.Win
             midi.Connect();
             var lib = new Library();
             lib.Updated += () => bridge?.Post(new { type = "library.updated", count = lib.Count, status = lib.Status });
-            bridge = new Bridge(new Host(engine), engine, new WinAudioInfo(audio), new WinMidiInfo(midi), lib);
+            bridge = new Bridge(new Host(engine), engine, new WinAudioInfo(audio), new WinMidiInfo(midi), lib, new WinUpdater());
             engine.Notice += (kind, text) => bridge.Post(new { type = "notice", kind, text });
             midi.Activity += (s, d1, d2) => bridge.Post(new { type = "midi.activity", desc = MidiRouter.Describe(s, d1, d2) });
             System.Threading.Tasks.Task.Run(() =>

@@ -210,6 +210,7 @@ namespace Radiofrog.Ui
                 I(global::Radiofrog.Core.L.T("Einführung"), () => Tour.Show(this)),
                 I(global::Radiofrog.Core.L.T("Automatische laut.fm-Warnungen …"), () => RotationDialog.Show(this)),
                 "-",
+                I(global::Radiofrog.Core.L.T("Nach Updates suchen …"), () => SettingsWindow.Open(this, "about")),
                 I(global::Radiofrog.Core.L.T("Über Radiofrog"), () => SettingsWindow.Open(this, "about"))));
             return m;
         }

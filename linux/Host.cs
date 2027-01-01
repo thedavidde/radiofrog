@@ -101,3 +101,28 @@ public sealed class LinuxMidiInfo : IMidiHostInfo
     public List<string> OutputDevices() => Outputs.ToList();
 }
 
+/// <summary>Updates für Linux: neues .deb aus den GitHub-Releases laden, prüfen und mit pkexec/apt installieren.</summary>
+public sealed class LinuxUpdater : IUpdaterHost
+{
+    const string FileName = "Radiofrog-Linux-amd64.deb";
+    public Task<object> CheckAsync() => GitHubUpdate.CheckAsync(FileName);
+    public async Task<string> InstallAsync(Action<long, long> progress)
+    {
+        var release = await GitHubUpdate.LatestAsync(FileName);
+        if (release.File == null) return L.T("Für Linux gibt es noch kein Update.");
+        if (!GitHubUpdate.IsNewer(release.Version, typeof(LinuxUpdater).Assembly.GetName().Version))
+            return L.T("Das angebotene Update ist nicht neuer als die installierte Version.");
+        var tmp = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "radiofrog", "update", release.File.Name);
+        await GitHubUpdate.DownloadAsync(release.File, tmp, progress);
+        // Installation mit Administratorrechten: pkexec fragt grafisch nach dem Passwort
+        try
+        {
+            using var p = Processes.Start("pkexec", new[] { "apt-get", "install", "-y", "--reinstall", tmp });
+            await p.WaitForExitAsync();
+            if (p.ExitCode != 0) return L.T("Installation abgebrochen oder fehlgeschlagen. Die Datei liegt hier: ") + tmp;
+        }
+        catch (Exception ex) { return L.T("Installation nicht möglich (") + ex.Message + L.T("). Die Datei liegt hier: ") + tmp; }
+        try { System.IO.File.Delete(tmp); } catch { }
+        return null;
+    }
+}

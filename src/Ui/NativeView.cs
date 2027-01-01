@@ -169,6 +169,10 @@ namespace Radiofrog.Ui
                     case "remote": SettingsWindow.Current?.OnRemote(m); break;
                     case "library.updated": Search(); break;
                     case "midi.activity": SettingsWindow.Current?.OnMidiActivity((string)m["desc"]); break;
+                    case "update.info": case "update.progress": case "update.result":
+                        if (SettingsWindow.Current != null) SettingsWindow.Current.OnMessage(m);
+                        else if (type == "update.result") Say(UpdateText(m), !((bool?)m["ok"] ?? false));
+                        break;
                     case "midi.learned": case "midi.map": SettingsWindow.Current?.OnMessage(m); break;
                 }
             }
@@ -188,6 +192,8 @@ namespace Radiofrog.Ui
             return null;
         }
         /// <summary>Wellenform noch nicht analysiert? Gelegentlich erneut anfragen.</summary>
+        static string UpdateText(JObject m) =>
+            (bool?)m["ok"] == true ? (string)m["message"] : global::Radiofrog.Core.L.T("Update fehlgeschlagen: ") + (string)m["error"];
         void RetryWaves() { if (_waveRequested.Count > 0) foreach (var p in _waveRequested.Where(x => !_waves.ContainsKey(x)).ToList()) _waveRequested.Remove(p); }
 
         void OnFull(FullDto f)

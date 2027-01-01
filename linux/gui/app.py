@@ -237,6 +237,11 @@ class App(Gtk.Window, LayoutMixin, TopMixin, PlayersMixin, PlaylistMixin, CartsM
         elif kind in ('midi.learned', 'midi.map'):
             if settings_ui.current:
                 settings_ui.current.on_message(m)
+        elif kind in ('update.info', 'update.progress', 'update.result'):
+            if settings_ui.current:
+                settings_ui.current.on_message(m)
+            elif kind == 'update.result':
+                self.say(m.get('message') if m.get('ok') else T('Update fehlgeschlagen: ') + str(m.get('error')), not m.get('ok'))
         elif kind == 'midi.leds':
             if self.midi:
                 self.midi.leds(m.get('leds') or [])

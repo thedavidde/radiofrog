@@ -20,7 +20,7 @@ SECTIONS_FULL = [
     ('remote', T('Tablet-Fernbedienung'), 'computer-symbolic', 'Dienste'),
     ('midi', T('Fernsteuerung (MIDI)'), 'audio-card-symbolic', 'Bedienung'), ('keys', T('Tastatur'), 'input-keyboard-symbolic', 'Bedienung'),
     ('look', T('Darstellung und Barrierefreiheit'), 'preferences-desktop-accessibility-symbolic', 'Bedienung'), ('language', 'Sprache / Language', 'preferences-desktop-locale-symbolic', 'Bedienung'),
-    ('about', T('Über'), 'help-about-symbolic', 'Radiofrog'),
+    ('about', T('Über und Updates'), 'help-about-symbolic', 'Radiofrog'),
 ]
 SECTIONS = [(k, n) for k, n, _i, _g in SECTIONS_FULL]
 GROUPS = {'Sendung': T('Sendung'), 'Programm': T('Programm'), 'Dienste': T('Dienste'), 'Bedienung': T('Bedienung'), 'Radiofrog': 'Radiofrog'}
@@ -970,6 +970,12 @@ class Settings(Gtk.Window):
                 cb, self.learn_cb = self.learn_cb, None
                 self.app.say(T('Gelernt: ') + (m.get('desc') or ''))
                 cb(m)
+        elif k == 'update.info':
+            self.on_update_info(m)
+        elif k == 'update.progress':
+            self.upd_say(F('Lade herunter … {0} von {1} MB', (m.get('loaded') or 0) // 1048576, (m.get('total') or 0) // 1048576), False, False)
+        elif k == 'update.result':
+            self.upd_say(m.get('message') if m.get('ok') else T('Update fehlgeschlagen: ') + str(m.get('error')), not m.get('ok'))
         elif k == 'midi.map':
             if self.W is None:
                 return
@@ -1242,4 +1248,85 @@ class Settings(Gtk.Window):
         paths.set_size_request(700, -1)
         acc(paths, T('Speicherorte'))
         self.body.pack_start(paths, False, False, 4)
+        # Update-Karte im Stil der Webseite: Frosch, Überschrift, grüner Hauptknopf (Kontrastthema: Systemfarben)
+        self.upd_card = Gtk.Box(spacing=18)
+        cls(self.upd_card, 'rf-updcard')
+        acc(self.upd_card, 'Updates', role=Atk.Role.PANEL)
+        self.upd_card.set_margin_top(18)
+        self.upd_card.set_size_request(740, -1)
+        self.upd_card.set_halign(Gtk.Align.START)
+        icon = next((i for i in (BASE / 'icon.png', BASE.parent / 'src' / 'Assets' / 'icon-256.png') if i.exists()), None)
+        if icon:
+            from gi.repository import GdkPixbuf
+            frog = Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(icon), 64, 64, True))
+            frog.set_valign(Gtk.Align.START)
+            acc(frog, 'Radiofrog')
+            self.upd_card.pack_start(frog, False, False, 0)
+        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        self.upd_card.pack_start(col, True, True, 0)
+        col.pack_start(lbl('UPDATES', 'rf-mono rf-small rf-frog'), False, False, 0)
+        self.upd_head = lbl(T('Suche nach Updates …'), 'rf-updhead', wrap=True)
+        col.pack_start(self.upd_head, False, False, 0)
+        col.pack_start(lbl(F('Installiert: Radiofrog {0} · Linux {1}', p.get('version'), 'amd64'), 'rf-mono rf-small rf-dim'), False, False, 2)
+        self.body.pack_start(self.upd_card, False, False, 4)
+        # schreibgeschütztes Feld statt Beschriftung: Name „Update-Status“, Inhalt = Stand (Orca liest beides, per Tab erreichbar)
+        self.upd = Gtk.Entry()
+        self.upd.set_text(T('Prüfe …'))
+        self.upd.set_editable(False)
+        self.upd.set_has_frame(False)
+        acc(self.upd, T('Update-Status'))
+        col.pack_start(self.upd, False, False, 4)
+        tools = Gtk.Box(spacing=8)
+        col.pack_start(tools, False, False, 8)
+        self.install = self.button(T('Update installieren'), lambda: (self.upd_say(T('Lade herunter …'), False), self.app.send(type='update.install')), tools)
+        self.install.set_image(Gtk.Image.new_from_icon_name('folder-download-symbolic', Gtk.IconSize.BUTTON))
+        self.install.set_always_show_image(True)
+        cls(self.install, 'rf-frogbtn')
+        self.check_b = self.button(T('Nach Updates suchen'), lambda: (self.set_head(T('Suche nach Updates …'), False), self.upd_say(T('Prüfe …'), False, False), self.app.send(type='update.check')), tools)
+        self.check_b.set_image(Gtk.Image.new_from_icon_name('view-refresh-symbolic', Gtk.IconSize.BUTTON))
+        self.check_b.set_always_show_image(True)
+        cls(self.check_b, 'rf-frogbtn')
+        web = self.button(T('Webseite'), lambda: self.app.send(type='openUrl', url='https://github.com/thedavidde/radiofrog'), tools, T('Webseite öffnen'))
+        web.set_image(Gtk.Image.new_from_icon_name('web-browser-symbolic', Gtk.IconSize.BUTTON))
+        web.set_always_show_image(True)
+        self.hide_later(self.install)
+        self.app.send(type='update.check')
+
+    def set_head(self, s, available, check_green=None):
+        """Überschrift der Update-Karte; bei neuer Version grüner Rahmen und grüner Installieren-Knopf."""
+        if getattr(self, 'upd_head', None) is None or self.section != 'about':
+            return
+        text(self.upd_head, s)
+        cls(self.upd_card, 'available', available)
+        cls(self.check_b, 'rf-frogbtn', (not available) if check_green is None else check_green)
+
+    def upd_say(self, s, urgent, speak=True):
+        if getattr(self, 'upd', None) is not None and self.section == 'about':
+            self.upd.set_text(s or '')
+        if speak:
+            self.app.say(s, urgent)
+
+    @staticmethod
+    def cmp_ver(a, b):
+        def parts(v):
+            return [int(x) if x.isdigit() else 0 for x in (v or '0').split('.')] + [0, 0, 0]
+        x, y = parts(a), parts(b)
+        for i in range(3):
+            if x[i] != y[i]:
+                return x[i] - y[i]
+        return 0
+
+    def on_update_info(self, m):
+        if getattr(self, 'upd', None) is None or self.section != 'about':
+            return
+        if not m.get('ok'):
+            self.set_head(T('Update-Prüfung nicht möglich'), False)
+            self.upd_say(T('Update-Server nicht erreichbar: ') + str(m.get('error')), False)
+            return
+        ver = (m.get('latest') or {}).get('version')
+        newer = self.cmp_ver(ver, self.p.get('version')) > 0
+        self.upd_say(F('Neue Version {0} verfügbar', ver) if newer else F('Radiofrog ist aktuell ({0}).', self.p.get('version')), False)
+        can = newer and bool(m.get('file'))
+        self.install.set_visible(can)
+        self.set_head(F('Neue Version {0} verfügbar', ver) if newer else T('Radiofrog ist aktuell'), can)
 

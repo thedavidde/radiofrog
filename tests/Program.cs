@@ -101,6 +101,7 @@ static partial class T
         ApcColorRegressions();
         StudioRegressions();
         ListenerRegressions();
+        UpdateRegressions();
         MusicDbRegressions();
         PackageRegressions();
         VoiceTrackRegressions();

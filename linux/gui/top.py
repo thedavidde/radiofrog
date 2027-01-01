@@ -157,6 +157,7 @@ class TopMixin:
             I(T('Tastaturbedienung und Vorlesen'), lambda: dialogs.KeyHelp.show(self), T('Strg+F1')),
             I(T('Einführung'), lambda: dialogs.Tour.show(self)),
             I(T('Automatische laut.fm-Warnungen …'), lambda: dialogs.Rotation.show(self)),
+            I(T('Nach Updates suchen …'), lambda: settings_ui.open(self, 'about')),
             I(T('Über Radiofrog'), lambda: settings_ui.open(self, 'about'))]))
         return bar
 

@@ -58,4 +58,9 @@ namespace Radiofrog.Win
         public List<string> OutputDevices() => MidiHost.OutputDevices();
     }
 
+    public sealed class WinUpdater : IUpdaterHost
+    {
+        public Task<object> CheckAsync() => Core.GitHubUpdate.CheckAsync(Updater.FileName);
+        public Task<string> InstallAsync(Action<long, long> progress) => Updater.InstallAsync(progress);
+    }
 }

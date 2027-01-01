@@ -14,6 +14,7 @@ namespace Radiofrog.Win
     public sealed class Bridge
     {
         readonly IBridgeHost _w;
+        readonly IUpdaterHost _upd;
         readonly Engine _e;
         readonly IAudioHostInfo _audio;
         readonly IMidiHostInfo _midi;
@@ -22,8 +23,8 @@ namespace Radiofrog.Win
         static readonly JsonSerializerSettings Js = new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore, Formatting = Formatting.None };
         static readonly string[] AudioFilter = { "Audiodateien|*.mp3;*.wav;*.m4a;*.aac;*.mp4;*.wma;*.flac;*.aif;*.aiff;*.ogg;*.opus", global::Radiofrog.Core.L.T("Alle Dateien|*.*") };
 
-        public Bridge(IBridgeHost w, Engine e, IAudioHostInfo audio, IMidiHostInfo midi, Library lib)
-        {
+        public Bridge(IBridgeHost w, Engine e, IAudioHostInfo audio, IMidiHostInfo midi, Library lib, IUpdaterHost updater)
+        { _upd = updater;
             _w = w; _e = e; _audio = audio; _midi = midi; _lib = lib; _normDb = l => _e.A.Loudness.CorrectionDb(l);
             // Musikdatenbank: jeder gesendete Titel zählt (Spielzähler, „zuletzt gespielt“)
             _e.NowPlaying += t => { if (t != null && !string.IsNullOrEmpty(t.Path)) _lib.RecordPlay(t.Path); };
@@ -784,6 +785,17 @@ namespace Radiofrog.Win
                     break;
                 case "app.exit": _w.Close(); break;
                 case "openUrl": _w.OpenUrl(S("url")); break;
+                case "update.check": _ = Task.Run(async () => Post(await _upd.CheckAsync())); break;
+                case "update.install":
+                    _ = Task.Run(async () =>
+                    {
+                        string err;
+                        try { err = await _upd.InstallAsync((d, t) => Post(new { type = "update.progress", loaded = d, total = t })); }
+                        catch (Exception ex) { err = ex.Message; }
+                        Post(err == null ? (object)new { type = "update.result", ok = true, message = global::Radiofrog.Core.L.T("Update bereit – Radiofrog schließt sich jetzt.") } : new { type = "update.result", ok = false, error = err });
+                        if (err == null) _w.ForceClose();
+                    });
+                    break;
             }
         }
 

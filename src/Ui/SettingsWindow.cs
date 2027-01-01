@@ -45,7 +45,7 @@ namespace Radiofrog.Ui
             new[] { "keys", global::Radiofrog.Core.L.T("Tastatur"), "Keyboard24", "Bedienung" },
             new[] { "look", global::Radiofrog.Core.L.T("Darstellung und Barrierefreiheit"), "Accessibility24", "Bedienung" },
             new[] { "language", "Sprache / Language", "LocalLanguage24", "Bedienung" },
-            new[] { "about", global::Radiofrog.Core.L.T("Über"), "Info24", "Radiofrog" },
+            new[] { "about", global::Radiofrog.Core.L.T("Über und Updates"), "Info24", "Radiofrog" },
         };
         static string GroupName(string g) => g == "Sendung" ? global::Radiofrog.Core.L.T("Sendung") : g == "Programm" ? global::Radiofrog.Core.L.T("Programm") : g == "Dienste" ? global::Radiofrog.Core.L.T("Dienste") : g == "Bedienung" ? global::Radiofrog.Core.L.T("Bedienung") : "Radiofrog";
 
@@ -959,6 +959,9 @@ namespace Radiofrog.Ui
         {
             switch ((string)m["type"])
             {
+                case "update.info": OnUpdateInfo(m); break;
+                case "update.progress": UpdSay(global::Radiofrog.Core.L.F("Lade herunter … {0} von {1} MB",(long)m["loaded"] / 1048576,(long)m["total"] / 1048576), false, false); break;
+                case "update.result": UpdSay((bool?)m["ok"] == true ? (string)m["message"] : global::Radiofrog.Core.L.T("Update fehlgeschlagen: ") + (string)m["error"], (bool?)m["ok"] != true); break;
                 case "midi.learned":
                     if (_learnCb != null) { var cb = _learnCb; _learnCb = null; _v.Say(global::Radiofrog.Core.L.T("Gelernt: ") + (string)m["desc"]); cb(m); }
                     break;
@@ -1188,6 +1191,62 @@ namespace Radiofrog.Ui
             AutomationProperties.SetName(hero, global::Radiofrog.Core.L.F("Radiofrog Version {0}", _p.Version));
             _body.Children.Add(hero);
 
+            // ── Updates: volle Breite, Zustand links, Knöpfe darunter,  ──
+            H("Updates");
+            _updCard = new Border { CornerRadius = new CornerRadius(18), Padding = new Thickness(24, 22, 24, 20), Margin = new Thickness(0, 6, 0, 4), BorderThickness = new Thickness(1) };
+            _updCard.SetResourceReference(Border.BackgroundProperty, "CardBackgroundFillColorDefaultBrush");
+            _updCard.SetResourceReference(Border.BorderBrushProperty, "CardStrokeColorDefaultBrush");
+            AutomationProperties.SetName(_updCard, "Updates");
+            var card = new StackPanel();
+            _updCard.Child = card;
+            _body.Children.Add(_updCard);
+            var top = new Grid();
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            // Zustandssymbol: Haken = aktuell, Pfeil = neue Version, Ausrufezeichen = Problem (der Text sagt dasselbe)
+            var stateDisc = new Border { Width = 60, Height = 60, CornerRadius = new CornerRadius(30), Margin = new Thickness(0, 2, 20, 0), VerticalAlignment = VerticalAlignment.Top };
+            if (hc) { stateDisc.BorderBrush = SystemColors.WindowTextBrush; stateDisc.BorderThickness = new Thickness(1); }
+            else stateDisc.Background = Hex(Palette.Dark ? "#2234e89e" : "#1f0f7a45");
+            _updIcon = new Wpf.Ui.Controls.SymbolIcon { Symbol = Wpf.Ui.Controls.SymbolRegular.ArrowSync24, FontSize = 32, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            if (!hc) _updIcon.Foreground = FrogGreen(false);
+            AutomationProperties.SetName(_updIcon, "");
+            stateDisc.Child = _updIcon;
+            top.Children.Add(stateDisc);
+            var col = new StackPanel();
+            Grid.SetColumn(col, 1); top.Children.Add(col);
+            card.Children.Add(top);
+            var eyebrow = new TextBlock { Text = "UPDATES", FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 12, Margin = new Thickness(0, 0, 0, 2) };
+            if (!hc) eyebrow.Foreground = FrogGreen(false);
+            col.Children.Add(eyebrow);
+            _updHead = new TextBlock { Text = global::Radiofrog.Core.L.T("Suche nach Updates …"), FontSize = 28, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 2) };
+            col.Children.Add(_updHead);
+            var verLine = new TextBlock { Text = global::Radiofrog.Core.L.F("Installiert: Radiofrog {0} · Windows {1}", _p.Version, arch), FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 12, Margin = new Thickness(0, 0, 0, 10) };
+            verLine.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
+            col.Children.Add(verLine);
+            // Schreibgeschütztes Textfeld statt Textblock: Name „Update-Status“, der Inhalt ist der Wert – so liest der
+            // Screenreader (auch im Objektnavigator) den eigentlichen Stand, und das Feld ist mit Tab erreichbar
+            _upd = new TextBox { Text = global::Radiofrog.Core.L.T("Prüfe …"), IsReadOnly = true, TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 0, 0, 4), BorderThickness = new Thickness(0), Background = Brushes.Transparent, Padding = new Thickness(0), FontSize = 15 };
+            AutomationProperties.SetName(_upd, global::Radiofrog.Core.L.T("Update-Status"));
+            col.Children.Add(_upd);
+
+            var tools = new WrapPanel { Margin = new Thickness(0, 14, 0, 0) };
+            card.Children.Add(tools);
+            _install = Btn(global::Radiofrog.Core.L.T("Update installieren"), () => { UpdSay(global::Radiofrog.Core.L.T("Lade herunter …"), false); _v.Send(new { type = "update.install" }); }, tools);
+            UiKit.SetIconText(_install, Wpf.Ui.Controls.SymbolRegular.ArrowDownload24, global::Radiofrog.Core.L.T("Update installieren"));
+            AutomationProperties.SetName(_install, global::Radiofrog.Core.L.T("Update installieren"));
+            GreenBtn(_install, true);
+            _install.Visibility = Visibility.Collapsed;
+            _check = Btn(global::Radiofrog.Core.L.T("Nach Updates suchen"), () => { SetHead(global::Radiofrog.Core.L.T("Suche nach Updates …"), false, Wpf.Ui.Controls.SymbolRegular.ArrowSync24); UpdSay(global::Radiofrog.Core.L.T("Prüfe …"), false, false); _v.Send(new { type = "update.check" }); }, tools);
+            UiKit.SetIconText(_check, Wpf.Ui.Controls.SymbolRegular.ArrowSync24, global::Radiofrog.Core.L.T("Nach Updates suchen"));
+            AutomationProperties.SetName(_check, global::Radiofrog.Core.L.T("Nach Updates suchen"));
+            GreenBtn(_check, true);
+            var web = Btn(global::Radiofrog.Core.L.T("Webseite"), () => _v.Send(new { type = "openUrl", url = global::Radiofrog.Core.GitHubUpdate.Website }), tools);
+            UiKit.SetIconText(web, Wpf.Ui.Controls.SymbolRegular.Globe24, global::Radiofrog.Core.L.T("Webseite"));
+            AutomationProperties.SetName(web, global::Radiofrog.Core.L.T("Webseite öffnen"));
+            web.Padding = new Thickness(16, 8, 16, 8); web.MinHeight = 40;
+
+            _v.Send(new { type = "update.check" });
+
             // ── Auf einen Blick: sechs Karten in drei Spalten, in Lesereihenfolge ──
             H(global::Radiofrog.Core.L.T("Auf einen Blick"));
             var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3, Margin = new Thickness(0, 4, -10, 0) };
@@ -1234,6 +1293,54 @@ namespace Radiofrog.Ui
             st.Children.Add(tx);
             b.Child = g;
             return b;
+        }
+
+        TextBox _upd;
+        Button _install, _check;
+        Border _updCard;
+        TextBlock _updHead;
+        Wpf.Ui.Controls.SymbolIcon _updIcon;
+
+        /// <summary>Überschrift der Update-Karte; bei neuer Version grüner Rahmen und grüner Installieren-Knopf.</summary>
+        void SetHead(string text, bool available, Wpf.Ui.Controls.SymbolRegular icon = Wpf.Ui.Controls.SymbolRegular.CheckmarkCircle24)
+        {
+            if (_updHead == null) return;
+            _updHead.Text = text;
+            if (_updIcon != null) _updIcon.Symbol = available ? Wpf.Ui.Controls.SymbolRegular.ArrowDownload24 : icon;
+            if (SystemParameters.HighContrast) return;
+            if (available) { _updCard.BorderBrush = FrogGreen(false); _updCard.BorderThickness = new Thickness(2); }
+            else { _updCard.SetResourceReference(Border.BorderBrushProperty, "CardStrokeColorDefaultBrush"); _updCard.BorderThickness = new Thickness(1); }
+            GreenBtn(_check, !available);
+        }
+
+        void UpdSay(string text, bool urgent, bool speak = true)
+        {
+            if (_upd != null) _upd.Text = text;
+            if (speak) _v.Say(text, urgent);
+        }
+
+        static int CmpVer(string a, string b)
+        {
+            var x = (a ?? "0").Split('.').Select(s => int.TryParse(s, out var n) ? n : 0).ToArray();
+            var y = (b ?? "0").Split('.').Select(s => int.TryParse(s, out var n) ? n : 0).ToArray();
+            for (int i = 0; i < 3; i++) { int p = i < x.Length ? x[i] : 0, q = i < y.Length ? y[i] : 0; if (p != q) return p - q; }
+            return 0;
+        }
+
+        void OnUpdateInfo(JObject m)
+        {
+            if (_upd == null || _section != "about") return;
+            if ((bool?)m["ok"] != true)
+            {
+                SetHead(global::Radiofrog.Core.L.T("Update-Prüfung nicht möglich"), false, Wpf.Ui.Controls.SymbolRegular.ErrorCircle24);
+                UpdSay(global::Radiofrog.Core.L.T("Update-Server nicht erreichbar: ") + (string)m["error"], false);
+                return;
+            }
+            var ver = (string)m["latest"]?["version"];
+            bool newer = CmpVer(ver, _p.Version) > 0;
+            UpdSay(newer ? global::Radiofrog.Core.L.F("Neue Version {0} verfügbar", ver) : global::Radiofrog.Core.L.F("Radiofrog ist aktuell ({0}). Zuletzt geprüft um {1} Uhr.", _p.Version, DateTime.Now.ToString("HH:mm")), false);
+            _install.Visibility = newer && !string.IsNullOrEmpty((string)m["file"]) ? Visibility.Visible : Visibility.Collapsed;
+            SetHead(newer ? global::Radiofrog.Core.L.F("Neue Version {0} verfügbar", ver) : global::Radiofrog.Core.L.T("Radiofrog ist aktuell"), _install.Visibility == Visibility.Visible);
         }
 
         /// <summary>Grün des neuen Logos: dunkel #34e89e auf #03160c, hell #0f7a45 auf Weiß.</summary>

@@ -112,7 +112,7 @@ public sealed class LinuxApp : IDisposable
         Engine.Invoke(() => { Engine.LoadState(); return 0; });
         _audio = new LinuxAudio(Engine);
         _audio.Start();
-        _bridge = new Bridge(new LinuxHost(Program.Emit, () => Engine), Engine, new LinuxAudioInfo(_audio), _midi, _lib);
+        _bridge = new Bridge(new LinuxHost(Program.Emit, () => Engine), Engine, new LinuxAudioInfo(_audio), _midi, _lib, new LinuxUpdater());
         _midi.ReconnectRequested = () => Program.Emit(new { type = "midi.reconnect" });
         var webRoot = System.IO.Path.Combine(AppContext.BaseDirectory, "web");
         _bridge.StartRemote(path => { var f = System.IO.Path.GetFullPath(System.IO.Path.Combine(webRoot, path)); return f.StartsWith(System.IO.Path.GetFullPath(webRoot).TrimEnd(System.IO.Path.DirectorySeparatorChar) + System.IO.Path.DirectorySeparatorChar, StringComparison.Ordinal) && File.Exists(f) ? File.ReadAllBytes(f) : null; });
